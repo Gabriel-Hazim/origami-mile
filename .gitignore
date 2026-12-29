@@ -1,0 +1,13 @@
+regalo_fisico/
+tools/
+*.bat
+README_DEPLOY.md
+assets/fotos/*
+!assets/fotos/web/
+!assets/fotos/web/**
+assets/fotos/LEEME_*.txt
+assets/musica/LEEME_*.txt
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

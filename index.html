@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FBF6EE" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="Un detalle de origami en porcelana y oro de Raed y sus tres hijos para Jamile (Tía Mile): una historia en cinco pliegues, música cálida y una libreta personal." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="JAMILE · Origami de Porcelana y Oro" />
+  <meta property="og:description" content="De tu hermano Raed y tus tres sobrinos. Cinco pliegues de gratitud, música serena y un refugio hecho especialmente para ti, Tía Mile." />
+  <meta property="og:url" content="https://gabriel-hazim.github.io/origami-mile/" />
+  <meta property="og:image" content="https://gabriel-hazim.github.io/origami-mile/assets/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="JAMILE · Origami de Porcelana y Oro" />
+  <meta name="twitter:description" content="Un regalo de porcelana, origami e hilo dorado para Jamile (Tía Mile), de Raed y sus tres hijos." />
+  <meta name="twitter:image" content="https://gabriel-hazim.github.io/origami-mile/assets/og-preview.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Para Mile" />
+  <title>JAMILE · Origami de Porcelana y Oro — Para Tía Mile</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="./js/media-manifest.js" defer></script>
+  <script src="./js/data.js" defer></script>
+  <script src="./js/storage.js" defer></script>
+  <script src="./js/audio.js" defer></script>
+  <script src="./js/origami.js" defer></script>
+  <script src="./js/card-export.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Saltar al contenido</a>
+
+  <canvas id="porcelainCanvas" aria-hidden="true"></canvas>
+
+  <!-- Portada / Sobre de Origami Sellado -->
+  <div id="openingOverlay" class="opening-overlay" role="dialog" aria-modal="true" aria-labelledby="openingTitle">
+    <div class="opening-envelope">
+      <div class="envelope-stitch" aria-hidden="true"></div>
+      <div class="wax-seal-wrap" aria-hidden="true">
+        <div class="wax-seal">
+          <span class="wax-seal-letter">M</span>
+        </div>
+      </div>
+      <p class="eyebrow opening-eyebrow">Un detalle de porcelana y papel · 2026</p>
+      <h1 id="openingTitle" class="opening-title">JAMILE</h1>
+      <p class="opening-subtitle">Tía Mile · Fuerza Callada, Manos de Oro</p>
+      <p class="opening-desc">
+        Un origami de porcelana e hilo dorado que se desdobla en cinco pliegues para darte las gracias por todo lo que sostienes en silencio, con música serena y un espacio tuyo.
+      </p>
+      <div class="opening-actions">
+        <button id="btnOpenGift" class="btn btn-primary btn-lg" type="button">
+          <span class="btn-diamond" aria-hidden="true"></span>
+          <span>Desdoblar mi regalo</span>
+          <span class="btn-diamond" aria-hidden="true"></span>
+        </button>
+        <button id="btnOpenSilent" class="btn btn-ghost" type="button">
+          Entrar en silencio
+        </button>
+      </div>
+      <p class="opening-sign">De tu hermano Raed y tus tres sobrinos</p>
+    </div>
+  </div>
+
+  <!-- Barra superior -->
+  <header class="topbar" id="topbar">
+    <button id="btnReopenCover" class="brand" type="button" title="Volver a la portada">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">
+        <strong>Jamile</strong>
+        <small>Porcelana &amp; Oro</small>
+      </span>
+    </button>
+
+    <div class="topbar-actions">
+      <button id="btnAudioQuick" class="chip-btn" type="button" aria-pressed="false" aria-label="Activar o pausar música">
+        <span class="chip-icon" aria-hidden="true">♪</span>
+        <span class="chip-label" id="audioQuickLabel">Música</span>
+      </button>
+      <button id="btnAudioDrawer" class="chip-btn" type="button" aria-expanded="false" aria-controls="audioDrawer" aria-label="Abrir ajustes de música y canciones extra">
+        <span class="chip-label">Sonidos</span>
+      </button>
+      <button id="btnContrastToggle" class="chip-btn" type="button" aria-pressed="false" aria-label="Activar letra clara de alto contraste">
+        <span class="chip-label">Letra Clara</span>
+      </button>
+      <button id="btnOpenLetter" class="chip-btn chip-btn-accent" type="button" aria-haspopup="dialog">
+        <span class="chip-label">Carta</span>
+      </button>
+      <button id="btnInstallApp" class="chip-btn" type="button" hidden>
+        <span class="chip-label">Instalar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Panel desplegable de música y audio extra -->
+  <section id="audioDrawer" class="audio-drawer" aria-label="Música y canciones extra" hidden>
+    <div class="audio-drawer-inner">
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow">Cajita de música y pistas</p>
+          <h2 class="drawer-title">Sonidos para acompañarte</h2>
+        </div>
+        <button id="btnCloseAudioDrawer" class="btn btn-ghost btn-sm" type="button" aria-label="Cerrar panel de sonidos">Cerrar</button>
+      </div>
+
+      <div class="soundscape-grid" id="soundscapeGrid" role="group" aria-label="Ambientes musicales"></div>
+
+      <div class="audio-controls-row">
+        <button id="btnBreezeToggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">
+          Brisa de otoño: Off
+        </button>
+        <label class="volume-control" for="volumeSlider">
+          <span>Volumen</span>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.68" />
+        </label>
+        <button id="btnStopAllAudio" class="btn btn-ghost btn-sm" type="button">Silenciar</button>
+      </div>
+
+      <div class="extra-tracks-box">
+        <div class="extra-head">
+          <div>
+            <h3>Música extra</h3>
+            <p class="muted-sm">Guarda canciones MP3, M4A o WAV aquí en tu teléfono (o en <code>assets/musica/</code>).</p>
+          </div>
+          <label class="btn btn-outline btn-sm file-btn" for="trackFileInput">
+            + Agregar canción
+            <input id="trackFileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" hidden />
+          </label>
+        </div>
+
+        <div id="trackPlayerBar" class="track-player-bar" hidden>
+          <button id="btnTrackPlayPause" class="btn btn-primary btn-sm" type="button">Pausar</button>
+          <div class="track-progress-wrap">
+            <div class="track-meta">
+              <span id="trackCurrentTitle" class="track-current-title">Sin canción</span>
+              <span id="trackTimeLabel" class="track-time-label">0:00 / 0:00</span>
+            </div>
+            <input id="trackSeekSlider" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posición de la canción" />
+          </div>
+        </div>
+
+        <div id="trackList" class="track-list" role="list" aria-label="Lista de canciones extra"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navegación principal -->
+  <nav class="main-nav" aria-label="Secciones del regalo">
+    <button class="nav-tab is-active" type="button" data-view="historia" aria-current="page">
+      <span>Historia</span>
+    </button>
+    <button class="nav-tab" type="button" data-view="refugio">
+      <span>Refugio</span>
+    </button>
+    <button class="nav-tab" type="button" data-view="recuerdo">
+      <span>Recuerdo</span>
+    </button>
+  </nav>
+
+  <main id="mainContent" class="main-content">
+    <!-- VISTA 1: HISTORIA EN 5 PLIEGUES -->
+    <section id="view-historia" class="view is-active" aria-label="Historia en cinco pliegues">
+      <div class="historia-layout">
+        <div class="stage-column">
+          <div id="origamiStage" class="origami-stage" role="group" tabindex="0" aria-label="Escultura interactiva de origami en porcelana e hilo dorado. Pulsa Enter o toca para destellos dorados.">
+            <div class="stage-corner-stitch" aria-hidden="true"></div>
+            <div class="stage-badge-row">
+              <span id="activeFigureBadge" class="pill-badge">Grulla de Porcelana</span>
+              <span id="stageFoldBadge" class="pill-badge pill-badge-gold">Pliegue 1 de 5</span>
+            </div>
+            <div id="origamiSvgHost" class="origami-svg-host" data-figure="grulla" data-fold="1"></div>
+            <div class="stage-footer-row">
+              <span id="activeFigureNote" class="stage-caption">Fuerza serena · Alas que cuidan en silencio</span>
+              <span class="touch-pill">Toca el papel para destellos de oro</span>
+            </div>
+          </div>
+
+          <div class="figure-panel" aria-label="Elegir figura de origami">
+            <div class="panel-mini-head">
+              <span class="eyebrow">Tres figuras de papel</span>
+              <span class="muted-xs">Cambia la escultura y tu postal</span>
+            </div>
+            <div id="figureGrid" class="figure-grid" role="group" aria-label="Figuras de origami"></div>
+          </div>
+        </div>
+
+        <div class="story-column">
+          <article id="foldCard" class="porcelain-card fold-card">
+            <div class="fold-card-top">
+              <span id="foldStepLabel" class="eyebrow">Pliegue 1 de 5</span>
+              <div id="foldDots" class="fold-dots" role="tablist" aria-label="Ir a un pliegue"></div>
+            </div>
+            <h2 id="foldTitle" class="fold-title">Silencio que sostiene</h2>
+            <p id="foldSubtitle" class="fold-subtitle">Para quien nunca hace ruido al cuidar a los suyos</p>
+            <div class="gold-divider" aria-hidden="true"></div>
+            <p id="foldBody" class="fold-body"></p>
+            <p id="foldDetail" class="fold-detail"></p>
+
+            <div class="fold-actions">
+              <button id="btnPrevFold" class="btn btn-outline" type="button">Anterior</button>
+              <button id="btnNextFold" class="btn btn-primary" type="button">Siguiente pliegue</button>
+            </div>
+
+            <div class="fold-secondary-actions">
+              <button id="btnSpeakFold" class="btn btn-ghost btn-sm" type="button">Escuchar en voz</button>
+              <button id="btnRestartFolds" class="btn btn-ghost btn-sm" type="button">Volver a desdoblar</button>
+            </div>
+          </article>
+
+          <div class="porcelain-card mini-dedication">
+            <p class="eyebrow">Nota de tu hermano</p>
+            <p class="mini-dedication-text">
+              “Tú sabes que no soy de hablar mucho, Mile, pero nunca doy por sentado el corazón tan grande que has tenido conmigo y con mis tres hijos.”
+            </p>
+            <button id="btnOpenLetterCard" class="btn btn-outline btn-sm" type="button">Abrir carta completa de Raed</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: REFUGIO Y COSTURERO DE MILE -->
+    <section id="view-refugio" class="view" aria-label="Refugio y libreta personal" hidden>
+      <div class="refugio-grid">
+        <article class="porcelain-card quote-card">
+          <div class="card-head-row">
+            <div>
+              <p class="eyebrow">Mensaje para tu día</p>
+              <h2 class="section-title">Palabras con calma</h2>
+            </div>
+            <span id="dailyQuoteTag" class="pill-badge pill-badge-gold">Fuerza Serena</span>
+          </div>
+
+          <div id="quoteCategoryPills" class="pill-group" role="group" aria-label="Categorías de mensajes"></div>
+
+          <blockquote id="dailyQuoteText" class="daily-quote-text"></blockquote>
+          <p id="dailyQuoteAuthor" class="daily-quote-author"></p>
+
+          <div class="inline-actions">
+            <button id="btnNewQuote" class="btn btn-primary btn-sm" type="button">Nuevo mensaje</button>
+            <button id="btnSpeakQuote" class="btn btn-outline btn-sm" type="button">Escuchar</button>
+            <button id="btnUseQuoteOnCard" class="btn btn-ghost btn-sm" type="button">Usar en postal</button>
+          </div>
+        </article>
+
+        <article class="porcelain-card breath-card">
+          <p class="eyebrow">Pausa Kintsugi · 4–4–6</p>
+          <h2 class="section-title">Respira un minuto</h2>
+          <p class="muted-sm">Cuando el cuerpo o la mente se cansen, sigue el loto de papel: inhala suave, sostén y suelta despacio.</p>
+          <div class="breath-stage">
+            <svg id="breathLotus" class="breath-lotus" viewBox="0 0 180 180" aria-hidden="true">
+              <circle cx="90" cy="90" r="76" fill="none" stroke="rgba(198,146,58,0.28)" stroke-width="1.2" stroke-dasharray="4 4"></circle>
+              <g id="breathPetals" transform="translate(90 90)">
+                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(184,80,56,0.24)" stroke="#B85038" stroke-width="1.2"></polygon>
+                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(198,146,58,0.22)" stroke="#C6923A" stroke-width="1.2" transform="rotate(45)"></polygon>
+                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(184,80,56,0.20)" stroke="#B85038" stroke-width="1.2" transform="rotate(90)"></polygon>
+                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(109,123,94,0.22)" stroke="#6D7B5E" stroke-width="1.2" transform="rotate(135)"></polygon>
+                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(184,80,56,0.24)" stroke="#B85038" stroke-width="1.2" transform="rotate(180)"></polygon>
+                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(198,146,58,0.22)" stroke="#C6923A" stroke-width="1.2" transform="rotate(225)"></polygon>
+                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(184,80,56,0.20)" stroke="#B85038" stroke-width="1.2" transform="rotate(270)"></polygon>
+                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(109,123,94,0.22)" stroke="#6D7B5E" stroke-width="1.2" transform="rotate(315)"></polygon>
+                <circle cx="0" cy="0" r="10" fill="#FBF6EE" stroke="#C6923A" stroke-width="1.8"></circle>
+              </g>
+            </svg>
+            <div class="breath-readout">
+              <strong id="breathPhase">Lista para pausar</strong>
+              <span id="breathCount" class="breath-count">4 · 4 · 6</span>
+            </div>
+          </div>
+          <button id="btnBreathToggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">Iniciar pausa</button>
+        </article>
+      </div>
+
+      <article id="notesSection" class="porcelain-card notes-card">
+        <div class="card-head-row">
+          <div>
+            <p class="eyebrow">Se guarda solo en tu teléfono</p>
+            <h2 class="section-title">Mi Costurero y Libreta</h2>
+          </div>
+          <span id="notesCountBadge" class="pill-badge">0 notas</span>
+        </div>
+        <p class="muted-sm">Anota medidas de costura, ingredientes de una receta, ideas de uñas o cualquier apunte que no quieras perder.</p>
+
+        <form id="noteForm" class="note-form" novalidate>
+          <div class="note-form-row">
+            <label class="field-group" for="noteCategory">
+              <span>Etiqueta</span>
+              <select id="noteCategory">
+                <option value="costura">Costura / Medidas</option>
+                <option value="recetas">Recetas</option>
+                <option value="notas">Notas</option>
+              </select>
+            </label>
+            <label class="field-group field-grow" for="noteTitle">
+              <span>Título corto</span>
+              <input id="noteTitle" type="text" maxlength="80" placeholder="Ej: Vestido azul — cintura 74 cm" autocomplete="off" />
+            </label>
+          </div>
+          <label class="field-group" for="noteBody">
+            <span>Detalle</span>
+            <textarea id="noteBody" rows="2" maxlength="600" placeholder="Escribe medidas, pasos, colores o notas..." ></textarea>
+          </label>
+          <div class="note-form-actions">
+            <button id="btnAddNote" class="btn btn-primary btn-sm" type="submit">Guardar apunte</button>
+          </div>
+        </form>
+
+        <div id="noteFilterPills" class="pill-group" role="group" aria-label="Filtrar apuntes"></div>
+        <div id="notesList" class="notes-list" role="list" aria-label="Apuntes guardados"></div>
+      </article>
+    </section>
+
+    <!-- VISTA 3: RECUERDO, POSTAL Y ÁLBUM -->
+    <section id="view-recuerdo" class="view" aria-label="Postal recuerdo y álbum" hidden>
+      <div class="recuerdo-grid">
+        <article class="porcelain-card postal-card">
+          <p class="eyebrow">Lista para WhatsApp o guardar</p>
+          <h2 class="section-title">Postal de Porcelana y Oro</h2>
+
+          <div class="postal-controls">
+            <div class="control-block">
+              <span class="control-label">Formato</span>
+              <div id="cardFormatPills" class="pill-group" role="group" aria-label="Formato de postal">
+                <button class="pill-btn is-active" type="button" data-format="9x16">9:16 Historia</button>
+                <button class="pill-btn" type="button" data-format="1x1">1:1 Cuadrada</button>
+              </div>
+            </div>
+            <div class="control-block">
+              <span class="control-label">Marco</span>
+              <div id="cardFramePills" class="pill-group" role="group" aria-label="Marco de postal">
+                <button class="pill-btn is-active" type="button" data-frame="oro">Oro Kintsugi</button>
+                <button class="pill-btn" type="button" data-frame="loto">Loto</button>
+                <button class="pill-btn" type="button" data-frame="costura">Puntada</button>
+              </div>
+            </div>
+            <label class="checkbox-row" for="chkIncludePhoto">
+              <input id="chkIncludePhoto" type="checkbox" checked />
+              <span>Incluir foto seleccionada en medallón (si hay alguna)</span>
+            </label>
+          </div>
+
+          <div class="card-preview-shell">
+            <canvas id="cardPreviewCanvas" width="1080" height="1920" aria-label="Vista previa de postal de porcelana y oro"></canvas>
+          </div>
+
+          <div class="inline-actions">
+            <button id="btnDownloadCard" class="btn btn-primary btn-sm" type="button">Descargar PNG</button>
+            <button id="btnShareCard" class="btn btn-outline btn-sm" type="button">Compartir</button>
+            <button id="btnCycleCardQuote" class="btn btn-ghost btn-sm" type="button">Cambiar frase</button>
+          </div>
+        </article>
+
+        <div class="recuerdo-side">
+          <article class="porcelain-card photo-card">
+            <div class="card-head-row">
+              <div>
+                <p class="eyebrow">Opcional · Tu espacio</p>
+                <h2 class="section-title">Fotos de recuerdo</h2>
+              </div>
+              <label class="btn btn-outline btn-sm file-btn" for="photoFileInput">
+                + Agregar foto
+                <input id="photoFileInput" type="file" accept="image/*" hidden />
+              </label>
+            </div>
+            <p class="muted-sm">Las fotos que subas se guardan solo en tu teléfono y aparecen en el medallón de tu postal.</p>
+            <div id="photoGallery" class="photo-gallery" role="list" aria-label="Galería de fotos"></div>
+          </article>
+
+          <article class="porcelain-card info-card">
+            <p class="eyebrow">Guarda este regalo</p>
+            <h2 class="section-title">Carta y acceso sin internet</h2>
+            <p class="muted-sm">
+              Puedes abrir la carta completa de Raed cuando quieras, o instalar este rincón en la pantalla de inicio de tu teléfono para usarlo incluso sin datos.
+            </p>
+            <div class="inline-actions">
+              <button id="btnOpenLetterRecuerdo" class="btn btn-primary btn-sm" type="button">Leer carta de Raed</button>
+              <button id="btnInstallCard" class="btn btn-outline btn-sm" type="button">Cómo instalar</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Carta de Raed -->
+  <div id="letterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="letterModalTitle" hidden>
+    <div class="modal-card letter-card">
+      <div class="letter-stitch" aria-hidden="true"></div>
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Carta de tu hermano</p>
+          <h2 id="letterModalTitle" class="letter-title">Para Jamile (Tía Mile)</h2>
+        </div>
+        <button id="btnCloseLetter" class="btn btn-ghost btn-sm" type="button" aria-label="Cerrar carta">Cerrar</button>
+      </div>
+      <div id="letterBodyHost" class="letter-body"></div>
+      <p id="letterSignature" class="letter-signature"></p>
+      <div class="modal-actions">
+        <button id="btnSpeakLetter" class="btn btn-outline btn-sm" type="button">Escuchar carta</button>
+        <button id="btnCloseLetterBottom" class="btn btn-primary btn-sm" type="button">Guardar en el corazón</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast con acción opcional (Deshacer / Actualizar) -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText" class="toast-text"></span>
+    <button id="toastAction" class="toast-action" type="button" hidden></button>
+  </div>
+</body>
+</html>
