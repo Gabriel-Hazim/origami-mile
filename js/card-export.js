@@ -102,7 +102,7 @@ window.MileCardExport = (function () {
     const pad = 42;
     ctx.save();
     if (frameStyle === 'costura') {
-      ctx.strokeStyle = '#B85038';
+      ctx.strokeStyle = '#9E3E28';
       ctx.lineWidth = 3;
       ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
       ctx.setLineDash([16, 12]);
@@ -198,7 +198,7 @@ window.MileCardExport = (function () {
 
     ctx.fillStyle = '#732732';
     ctx.font = `italic 600 ${isSquare ? 36 : 44}px "Cormorant Garamond", "Georgia", serif`;
-    ctx.fillText('Tía Mile · Fuerza Callada, Manos de Oro', w / 2, isSquare ? 216 : 312);
+    ctx.fillText('Mi hermanita Mile · Fuerza Callada, Manos de Oro', w / 2, isSquare ? 216 : 312);
 
     // Escultura de origami o medallón con foto
     const centerY = isSquare ? 445 : 700;
@@ -261,11 +261,11 @@ window.MileCardExport = (function () {
 
     ctx.fillStyle = '#732732';
     ctx.font = `600 ${isSquare ? 26 : 32}px "Plus Jakarta Sans", "Segoe UI", sans-serif`;
-    ctx.fillText('De tu hermano Raed y tus tres sobrinos', w / 2, footY);
+    ctx.fillText('Con todo mi cariño · Tu hermano Raed', w / 2, footY);
 
     ctx.fillStyle = '#724D12';
     ctx.font = `600 ${isSquare ? 20 : 24}px "Plus Jakarta Sans", "Segoe UI", sans-serif`;
-    ctx.fillText(`${fig.name} · Con todo nuestro cariño`, w / 2, footY + (isSquare ? 36 : 46));
+    ctx.fillText(`${fig.name} · Origami de Porcelana y Oro`, w / 2, footY + (isSquare ? 36 : 46));
     return true;
   }
 
@@ -276,7 +276,7 @@ window.MileCardExport = (function () {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename || 'Postal_Tia_Mile.png';
+      a.download = filename || 'Postal_Jamile_Mile.png';
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -288,12 +288,12 @@ window.MileCardExport = (function () {
     if (!canvas) return { ok: false };
     const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
     if (!blob) return { ok: false };
-    const file = new File([blob], filename || 'Postal_Tia_Mile.png', { type: 'image/png' });
+    const file = new File([blob], filename || 'Postal_Jamile_Mile.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({
-          title: 'Para Jamile (Tía Mile)',
-          text: 'Postal de porcelana y origami de Raed y tus tres sobrinos.',
+          title: 'Para Jamile (mi hermanita Mile)',
+          text: 'Postal de porcelana y origami de tu hermano Raed.',
           files: [file]
         });
         return { ok: true, mode: 'share' };

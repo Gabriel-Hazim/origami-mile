@@ -945,11 +945,11 @@
       renderCardPreview();
     });
     els.btnDownloadCard.addEventListener('click', () => {
-      CardExport.downloadCanvas(els.cardPreviewCanvas, `Postal_Tia_Mile_${state.cardFormat}.png`);
+      CardExport.downloadCanvas(els.cardPreviewCanvas, `Postal_Jamile_Mile_${state.cardFormat}.png`);
       showToast('Descargando postal PNG...');
     });
     els.btnShareCard.addEventListener('click', async () => {
-      const res = await CardExport.shareOrDownload(els.cardPreviewCanvas, `Postal_Tia_Mile_${state.cardFormat}.png`);
+      const res = await CardExport.shareOrDownload(els.cardPreviewCanvas, `Postal_Jamile_Mile_${state.cardFormat}.png`);
       if (res.mode === 'download') showToast('Postal descargada para enviar por WhatsApp.');
     });
 

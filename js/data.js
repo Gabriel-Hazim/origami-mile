@@ -20,25 +20,25 @@ window.MileData = (function () {
     {
       id: 3,
       stepLabel: 'Pliegue 3 de 5',
-      title: 'Manos de oro y mente despierta',
+      title: 'Manos de oro y mucho futuro',
       subtitle: 'Costura a la medida, cocina con alma, detalle y curiosidad',
-      body: 'Lo que tocan tus manos sale bien hecho: una costura precisa casi de taller de alta moda, una comida que abraza el alma, un trabajo limpio en cada uña. Y además, nunca pierdes las ganas de saber qué pasa en el mundo.',
-      detail: 'Tienes talento de sobra y una cabeza atenta que entiende la vida con calma y criterio.'
+      body: 'Lo que tocan tus manos sale bien hecho: una costura precisa casi de taller de alta moda, una comida que abraza el alma, un trabajo limpio en cada uña. Y además, nunca pierdes las ganas de estar al tanto del mundo.',
+      detail: 'Ojalá todo eso que haces tan bien siga yendo mucho más allá: talento te sobra y tienes futuro de sobra por delante.'
     },
     {
       id: 4,
       stepLabel: 'Pliegue 4 de 5',
-      title: 'Corazón de hogar',
-      subtitle: 'Gracias por estar siempre pendiente de mis tres hijos',
-      body: 'Aunque la vida no te puso hijos propios en brazos, elegiste amar, cuidar y acompañar a los míos como parte de tu vida. Eso no se paga con nada y no se olvida jamás.',
-      detail: 'Cada pregunta a tiempo, cada consejo y cada gesto pendiente de nosotros queda cosido en la memoria de esta familia.'
+      title: 'Gracias por papá y por los míos',
+      subtitle: 'Una entrega silenciosa que nunca olvidaré',
+      body: 'Gracias de corazón por cuidar de papá con tanta dedicación, paciencia y cariño. Y gracias también por querer, acompañar y estar siempre pendiente de mis tres hijos como parte de tu vida.',
+      detail: 'Ese amor tan grande que das sin pedir nada a cambio queda guardado para siempre en mi corazón y en la historia de esta familia.'
     },
     {
       id: 5,
       stepLabel: 'Pliegue 5 de 5',
-      title: 'La figura desplegada',
-      subtitle: 'El agradecimiento de Raed, sin rodeos y de corazón',
-      body: 'Tú sabes que no soy de hablar mucho, Mile. Pero quiero que tengas algo que puedas abrir cualquier día para recordar que se te quiere, se te admira y se te agradece en grande.',
+      title: 'Siempre contigo, hermanita',
+      subtitle: 'El cariño de tu hermano Raed, para lo que sea',
+      body: 'Te quiero mucho, Mile. Como hermano, quiero que sepas que siempre voy a estar aquí para ti, para apoyarte y acompañarte en lo que sea que necesites, hoy y siempre.',
       detail: 'Toca “Leer carta de Raed” para abrir el mensaje completo — y guarda este rincón como tu libreta y refugio.'
     }
   ];
@@ -141,14 +141,14 @@ window.MileData = (function () {
   ];
 
   const RAED_LETTER = {
-    title: 'Para Jamile (Tía Mile)',
+    title: 'Para Jamile (mi hermanita Mile)',
     paragraphs: [
-      'Mile, tú sabes mejor que nadie que no soy de hablar mucho ni de hacer discursos largos. Pero hay cosas que no pueden quedarse calladas, y una de ellas es darte las gracias como te mereces.',
-      'Quiero agradecerte de corazón por estar siempre pendiente de nosotros. Sin hacer ruido, sin pedir nada a cambio y siempre con la mejor disposición, has sido el apoyo más constante que hemos tenido. En especial, gracias por todo el amor, la atención y la guía que le has dado a mis tres hijos. Para ellos y para mí, tu lugar en esta familia es irremplazable.',
-      'Admiro profundamente tu fuerza —no solo la física, sino la fuerza mental con la que has superado cada prueba difícil de la vida. Eres luchadora, discreta y valiente. Y al mismo tiempo tienes unas manos bendecidas: lo que coses a la medida, lo que cocinas con tanto sazón, el cuidado en cada detalle y esas ganas tuyas de estar siempre al tanto del mundo.',
-      'Este pequeño regalo de porcelana y origami lleva esa idea: las grietas de la vida no te quiebran, se unen con oro y te hacen más valiosa. Guárdalo en tu teléfono, úsalo para tus notas y recuerda cada vez que lo abras que aquí tienes un hermano y tres sobrinos que te quieren y te agradecen siempre.'
+      'Querida hermanita Mile, quiero empezar diciéndote con todo el corazón que te quiero mucho y que valoro inmensamente todo lo que haces por nuestra familia.',
+      'Gracias de alma por cuidar de papá con tanta entrega, paciencia y amor, y por estar siempre pendiente de todos nosotros. Gracias también por todo el cariño, la atención y la guía que siempre le has dado a mis tres hijos: ese gesto tuyo vale oro y nunca lo doy por sentado.',
+      'Admiro profundamente tu fuerza —la física y la mental— para superar cada prueba difícil en silencio, con valentía y dignidad. Y tienes unas manos bendecidas: lo que coses a la medida, lo que cocinas con tanto sazón, el cuidado en cada detalle de uñas y tu mente siempre despierta al mundo. Quiero verte llevar todo lo que haces tan bien mucho más allá, porque talento tienes y futuro hay de sobra.',
+      'Este pequeño regalo de porcelana y origami es solo para recordarte lo valiosa que eres: como el kintsugi, cada prueba superada brilla como oro en ti. Y nunca olvides que como hermano siempre voy a estar aquí para ti, para lo que sea que necesites, hoy y siempre.'
     ],
-    signature: 'Con todo mi cariño y gratitud, tu hermano Raed — y de parte de mis tres hijos.'
+    signature: 'Con todo mi cariño, tu hermano Raed.'
   };
 
   const MESSAGE_CATEGORIES = [
@@ -159,8 +159,8 @@ window.MileData = (function () {
 
   const MESSAGES = [
     /* 10 Fuerza Serena */
-    { id: 'f1', cat: 'fuerza', text: 'La verdadera fuerza no siempre grita: a veces respira hondo, ordena la casa y sigue adelante.', author: 'Para Tía Mile' },
-    { id: 'f2', cat: 'fuerza', text: 'Como la porcelana Kintsugi, cada reto superado dejó una línea de oro en tu carácter.', author: 'Para Tía Mile' },
+    { id: 'f1', cat: 'fuerza', text: 'La verdadera fuerza no siempre grita: a veces respira hondo, ordena la casa y sigue adelante.', author: 'Para mi hermanita Mile' },
+    { id: 'f2', cat: 'fuerza', text: 'Como la porcelana Kintsugi, cada reto superado dejó una línea de oro en tu carácter.', author: 'Para mi hermanita Mile' },
     { id: 'f3', cat: 'fuerza', text: 'No tienes que demostrarle nada a nadie: tu constancia habla más alto que mil palabras.', author: 'Con admiración' },
     { id: 'f4', cat: 'fuerza', text: 'Descansar también es parte de ser valiente. Hoy date permiso de ir a tu propio ritmo.', author: 'Pausa serena' },
     { id: 'f5', cat: 'fuerza', text: 'Quien vence en silencio lo que otros ni imaginan, tiene una mente de acero y un alma noble.', author: 'De Raed' },
@@ -171,27 +171,27 @@ window.MileData = (function () {
     { id: 'f10', cat: 'fuerza', text: 'Tu voluntad es la costura invisible que mantiene firme todo lo que tocas.', author: 'Hilo de oro' },
 
     /* 10 Amor de Familia */
-    { id: 'a1', cat: 'familia', text: 'Gracias por estar siempre al pendiente de nosotros, incluso cuando no sabemos pedir ayuda.', author: 'Raed y sus 3 hijos' },
+    { id: 'a1', cat: 'familia', text: 'Gracias por cuidar de papá con tanta entrega y por estar siempre al pendiente de nosotros.', author: 'Tu hermano Raed' },
     { id: 'a2', cat: 'familia', text: 'La familia no se mide solo por lo que se dice, sino por quién nunca falla. Tú jamás has fallado.', author: 'Tu hermano Raed' },
-    { id: 'a3', cat: 'familia', text: 'Los tres sobrinos crecimos sabiendo que en ti siempre había cariño, cuidado y un oído atento.', author: 'Tus tres sobrinos' },
-    { id: 'a4', cat: 'familia', text: 'No hace falta hablar todos los días para quererse con lealtad de por vida.', author: 'De Raed para Mile' },
+    { id: 'a3', cat: 'familia', text: 'Te quiero mucho, Mile. Gracias por querer y acompañar a mis tres hijos con un corazón tan grande.', author: 'Con todo mi cariño' },
+    { id: 'a4', cat: 'familia', text: 'Como hermano, siempre voy a estar aquí para ti, para lo que sea que necesites, hoy y siempre.', author: 'De Raed para Mile' },
     { id: 'a5', cat: 'familia', text: 'Tu presencia convierte cualquier reunión sencilla en un hogar de verdad.', author: 'Con gratitud' },
-    { id: 'a6', cat: 'familia', text: 'Has dado amor de madre y de guía sin esperar títulos ni medallas. Nosotros sí lo vemos.', author: 'Familia Hazim' },
-    { id: 'a7', cat: 'familia', text: 'Que siempre recuerdes que tú también tienes quién te quiera, te respalde y se preocupe por ti.', author: 'Tu hermano y sobrinos' },
-    { id: 'a8', cat: 'familia', text: 'Las raíces más fuertes no se ven a simple vista; sostienen en silencio a toda la familia.', author: 'Para Tía Mile' },
-    { id: 'a9', cat: 'familia', text: 'Si alguna vez te sientes cansada, abre este rincón y recuerda lo mucho que vales para nosotros.', author: 'Con cariño' },
-    { id: 'a10', cat: 'familia', text: 'Estar siempre ahí es la forma más pura de querer. Gracias por enseñárnoslo con hechos.', author: 'De Raed' },
+    { id: 'a6', cat: 'familia', text: 'Cuidar de papá y estar pendiente de todos dice más de tu nobleza que cualquier palabra.', author: 'Tu hermano Raed' },
+    { id: 'a7', cat: 'familia', text: 'Que siempre recuerdes que tienes un hermano que te quiere, te admira y camina contigo.', author: 'Siempre contigo' },
+    { id: 'a8', cat: 'familia', text: 'Las raíces más fuertes no se ven a simple vista; sostienen en silencio a toda la familia.', author: 'Para mi hermanita Mile' },
+    { id: 'a9', cat: 'familia', text: 'Si alguna vez te sientes cansada, abre este rincón y recuerda cuánto te quiero.', author: 'Con cariño' },
+    { id: 'a10', cat: 'familia', text: 'Estar siempre ahí es la forma más pura de querer. Gracias por enseñármelo con hechos.', author: 'De Raed' },
 
     /* 10 Manos y Mente */
     { id: 'm1', cat: 'manos', text: 'Coser a la medida es ver la belleza antes de cortar la tela. Ese ojo fino tuyo es un don.', author: 'Manos de oro' },
     { id: 'm2', cat: 'manos', text: 'Una buena comida lleva paciencia, sazón y cariño: exactamente los tres ingredientes que te sobran.', author: 'Sazón de hogar' },
     { id: 'm3', cat: 'manos', text: 'Cada puntada recta, cada detalle en unas uñas y cada plato servido llevan tu sello de excelencia.', author: 'Oficio con alma' },
     { id: 'm4', cat: 'manos', text: 'Estar atenta al mundo mantiene la mente viva, despierta y joven. Nunca pierdas esa curiosidad.', author: 'Mente despierta' },
-    { id: 'm5', cat: 'manos', text: 'Pocas personas saben crear cosas tan distintas con tanta pulcritud y respeto por el oficio.', author: 'Con admiración' },
+    { id: 'm5', cat: 'manos', text: 'Todo lo que sabes hacer tan bien puede llegar mucho más lejos: futuro tienes de sobra.', author: 'Tu hermano Raed' },
     { id: 'm6', cat: 'manos', text: 'Como en el origami, tu talento transforma lo sencillo en algo digno de guardar.', author: 'Arte y precisión' },
-    { id: 'm7', cat: 'manos', text: 'Tu cocina no solo alimenta: reúne, calma y deja recuerdos que duran toda la vida.', author: 'Gracias, Tía Mile' },
+    { id: 'm7', cat: 'manos', text: 'Tu cocina no solo alimenta: reúne, calma y deja recuerdos que duran toda la vida.', author: 'Gracias, hermanita' },
     { id: 'm8', cat: 'manos', text: 'Cada vez que resuelves algo con tus manos, demuestras que la experiencia bien llevada es oro puro.', author: 'Para Jamile' },
-    { id: 'm9', cat: 'manos', text: 'Las manos ocupadas en cosas bellas también descansan el corazón.', author: 'Costurero sereno' },
+    { id: 'm9', cat: 'manos', text: 'Nunca te pongas límites pequeños: tu oficio, tu talento y tu constancia tienen mucho camino por delante.', author: 'Futuro de sobra' },
     { id: 'm10', cat: 'manos', text: 'Ojalá hoy disfrutes algo hecho solo para ti, con la misma dedicación que tú le das a los demás.', author: 'Con cariño' }
   ];
 

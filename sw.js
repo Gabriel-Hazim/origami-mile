@@ -1,6 +1,6 @@
 /* Service Worker — JAMILE · Origami de Porcelana y Oro */
 const BASE_VERSION = 'v1.0.0';
-const APP_HASH = 'c87ace8f31';
+const APP_HASH = '54559de604';
 const MEDIA_HASH = 'e3b0c44298';
 const CACHE_NAME = `origami-mile-${BASE_VERSION}-${APP_HASH}-${MEDIA_HASH}`;
 
