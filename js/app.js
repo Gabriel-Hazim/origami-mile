@@ -1,96 +1,98 @@
-/* Orquestador Principal — JAMILE · Origami de Porcelana y Oro */
+/* Orquestador Principal v2.0 — JAMILE · Atelier de Origami 3D, Porcelana y Costura */
 (function () {
-  const LS_PREFS = 'mile_prefs_v1';
-  const LS_NOTES = 'mile_notes_v1';
-  const LS_NOTES_INIT = 'mile_notes_seeded_v1';
+  const LS_PREFS = 'mile_prefs_v2';
+  const LS_ACH = 'mile_achievements_v2';
+  const LS_ACH_INIT = 'mile_achievements_seeded_v2';
+  const LS_BIRTH = 'mile_birthdate_v2';
+  const LS_CUSTOM_Q = 'mile_custom_quotes_v2';
   const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+  const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
   const Data = window.MileData;
   const Storage = window.MileStorage;
   const AudioEng = window.MileAudio;
   const Speech = window.MileSpeech;
-  const Origami = window.MileOrigami;
+  const Origami3D = window.MileOrigami3D;
   const CardExport = window.MileCardExport;
 
   const state = {
-    view: 'historia',
+    view: 'origami',
     fold: 1,
     visitedFolds: [1],
     figureId: 'grulla',
-    quoteCat: 'fuerza',
+    quoteCat: 'momento',
     quoteIdx: 0,
-    noteFilter: 'todas',
+    customQuoteText: null,
+    achFilter: 'todas',
+    pendingAchPhotoData: null,
     cardFormat: '9x16',
     cardFrame: 'oro',
     includePhoto: true,
     selectedPhotoId: null,
     highContrast: false,
-    breathActive: false,
-    breathTimer: null,
-    breathPhaseIdx: 0,
-    breathSecLeft: 0,
-    notes: [],
+    birth: null,
+    forecast: null,
+    achievements: [],
+    achPhotosMap: {},
+    customQuotes: [],
     photos: [],
     tracks: [],
     isSeekingTrack: false,
     deferredInstallPrompt: null,
     lastFocusedBeforeModal: null,
     toastTimer: null,
-    lastDeletedNote: null
+    lastDeletedAch: null
   };
 
   const els = {};
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  function $(id) { return document.getElementById(id); }
 
   function cacheElements() {
     [
-      'porcelainCanvas', 'openingOverlay', 'btnOpenGift', 'btnOpenSilent',
-      'btnReopenCover', 'btnAudioQuick', 'audioQuickLabel', 'btnAudioDrawer',
-      'btnContrastToggle', 'btnOpenLetter', 'btnInstallApp', 'audioDrawer',
-      'btnCloseAudioDrawer', 'soundscapeGrid', 'btnBreezeToggle', 'volumeSlider',
-      'btnStopAllAudio', 'trackFileInput', 'trackPlayerBar', 'btnTrackPlayPause',
-      'trackCurrentTitle', 'trackTimeLabel', 'trackSeekSlider', 'trackList',
-      'origamiStage', 'activeFigureBadge', 'stageFoldBadge', 'origamiSvgHost',
-      'activeFigureNote', 'figureGrid', 'foldStepLabel', 'foldDots', 'foldTitle',
-      'foldSubtitle', 'foldBody', 'foldDetail', 'btnPrevFold', 'btnNextFold',
-      'btnSpeakFold', 'btnRestartFolds', 'btnOpenLetterCard',
-      'dailyQuoteTag', 'quoteCategoryPills', 'dailyQuoteText', 'dailyQuoteAuthor',
-      'btnNewQuote', 'btnSpeakQuote', 'btnUseQuoteOnCard', 'breathPetals',
-      'breathPhase', 'breathCount', 'btnBreathToggle', 'notesCountBadge',
-      'noteForm', 'noteCategory', 'noteTitle', 'noteBody', 'noteFilterPills',
-      'notesList', 'cardFormatPills', 'cardFramePills', 'chkIncludePhoto',
-      'cardPreviewCanvas', 'btnDownloadCard', 'btnShareCard', 'btnCycleCardQuote',
-      'photoFileInput', 'photoGallery', 'btnOpenLetterRecuerdo', 'btnInstallCard',
-      'letterModal', 'btnCloseLetter', 'btnCloseLetterBottom', 'btnSpeakLetter',
-      'letterBodyHost', 'letterSignature', 'toast', 'toastText', 'toastAction'
+      'porcelainCanvas', 'origami3dCanvas', 'openingOverlay', 'btnOpenGift',
+      'btnOpenSilent', 'btnReopenCover', 'btnAudioQuick', 'audioQuickLabel',
+      'btnAudioDrawer', 'btnContrastToggle', 'btnOpenLetter', 'btnInstallApp',
+      'audioDrawer', 'btnCloseAudioDrawer', 'soundscapeGrid', 'btnBreezeToggle',
+      'volumeSlider', 'btnStopAllAudio', 'trackFileInput', 'trackPlayerBar',
+      'btnTrackPlayPause', 'trackCurrentTitle', 'trackTimeLabel', 'trackSeekSlider',
+      'trackList', 'activeFigureBadge', 'stageFoldBadge', 'btnSpinToggle',
+      'btnAnimateFolds', 'btnReset3d', 'figureGrid', 'foldStepLabel', 'foldDots',
+      'foldTitle', 'foldSubtitle', 'foldBody', 'foldTypeBadge', 'foldGuideText',
+      'foldProgressBar', 'foldDetail', 'btnPrevFold', 'btnNextFold', 'btnSpeakFold',
+      'btnRestartFolds', 'btnOpenLetterCard', 'birthForm', 'birthDay', 'birthMonth',
+      'birthYear', 'btnReveal2027', 'forecastResult', 'fZodiacBadge', 'fYearNumBadge',
+      'fColorBadge', 'fTitle', 'fMotto', 'fZodiacNote', 'fPillarsGrid', 'fSeasonsGrid',
+      'btnApply2027Figure', 'btnShare2027Wa', 'btnUse2027OnCard', 'statDoneCount',
+      'statProgCount', 'statTotalCount', 'convCm', 'convIn', 'measureForm',
+      'mClient', 'mFabric', 'mBusto', 'mCintura', 'mCadera', 'mLargo',
+      'achievementForm', 'achCategory', 'achStatus', 'achTitle', 'achDetail',
+      'achPhotoInput', 'achPhotoName', 'achFilterPills', 'achievementsList',
+      'momentGreetingEyebrow', 'dailyQuoteTag', 'quoteCategoryPills', 'dailyQuoteText',
+      'dailyQuoteAuthor', 'btnNewQuote', 'btnShareQuoteWa', 'btnCopyQuote',
+      'btnSpeakQuote', 'btnUseQuoteOnCard', 'customQuoteForm', 'customQuoteInput',
+      'cardFormatPills', 'cardFramePills', 'chkIncludePhoto', 'cardPreviewCanvas',
+      'btnDownloadCard', 'btnShareCard', 'photoFileInput', 'photoGallery',
+      'btnOpenLetterRecuerdo', 'btnInstallCard', 'letterModal', 'btnCloseLetter',
+      'btnCloseLetterBottom', 'btnSpeakLetter', 'letterBodyHost', 'letterSignature',
+      'toast', 'toastText', 'toastAction'
     ].forEach((id) => { els[id] = $(id); });
   }
 
   function showToast(msg, actionLabel, actionFn, durationMs) {
     if (!els.toast || !els.toastText) return;
-    if (state.toastTimer) {
-      clearTimeout(state.toastTimer);
-      state.toastTimer = null;
-    }
+    if (state.toastTimer) { clearTimeout(state.toastTimer); state.toastTimer = null; }
     els.toastText.textContent = msg;
     if (actionLabel && typeof actionFn === 'function') {
       els.toastAction.textContent = actionLabel;
       els.toastAction.hidden = false;
-      els.toastAction.onclick = () => {
-        els.toast.hidden = true;
-        actionFn();
-      };
+      els.toastAction.onclick = () => { els.toast.hidden = true; actionFn(); };
     } else {
       els.toastAction.hidden = true;
       els.toastAction.onclick = null;
     }
     els.toast.hidden = false;
-    state.toastTimer = setTimeout(() => {
-      els.toast.hidden = true;
-    }, durationMs || 3800);
+    state.toastTimer = setTimeout(() => { els.toast.hidden = true; }, durationMs || 3800);
   }
 
   function loadGoogleFontsAsync() {
@@ -112,6 +114,20 @@
     if (els.audioDrawer) els.audioDrawer.inert = Boolean(isInert);
   }
 
+  function openWhatsAppShare(text) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    if (navigator.share) {
+      navigator.share({ text: clean }).catch((err) => {
+        if (err && err.name === 'AbortError') return;
+        window.open(`https://wa.me/?text=${encodeURIComponent(clean)}`, '_blank', 'noopener,noreferrer');
+      });
+    } else {
+      window.open(`https://wa.me/?text=${encodeURIComponent(clean)}`, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  /* ---------- Persistencia ---------- */
   function savePrefs() {
     Storage.safeJsonSet(LS_PREFS, {
       figureId: state.figureId,
@@ -122,43 +138,51 @@
   }
 
   function loadPrefs() {
-    const prefs = Storage.safeJsonGet(LS_PREFS, {});
-    if (prefs && typeof prefs === 'object') {
-      if (Data.FIGURES.some((f) => f.id === prefs.figureId)) state.figureId = prefs.figureId;
-      if (typeof prefs.highContrast === 'boolean') state.highContrast = prefs.highContrast;
-      if (Data.MESSAGE_CATEGORIES.some((c) => c.id === prefs.quoteCat)) state.quoteCat = prefs.quoteCat;
-      if (typeof prefs.selectedPhotoId === 'string') state.selectedPhotoId = prefs.selectedPhotoId;
+    const p = Storage.safeJsonGet(LS_PREFS, {});
+    if (p && typeof p === 'object') {
+      if (Data.FIGURES.some((f) => f.id === p.figureId)) state.figureId = p.figureId;
+      if (typeof p.highContrast === 'boolean') state.highContrast = p.highContrast;
+      if (Data.MESSAGE_CATEGORIES.some((c) => c.id === p.quoteCat)) state.quoteCat = p.quoteCat;
+      if (typeof p.selectedPhotoId === 'string') state.selectedPhotoId = p.selectedPhotoId;
     }
     applyContrast();
   }
 
-  function loadNotes() {
-    const seeded = Storage.safeJsonGet(LS_NOTES_INIT, false);
-    const saved = Storage.safeArrayGet(LS_NOTES, null);
-    if (Array.isArray(saved)) {
-      state.notes = saved.filter((n) => n && typeof n.id === 'string' && typeof n.title === 'string');
-    } else {
-      state.notes = [];
-    }
-    if (!seeded && state.notes.length === 0) {
-      state.notes = [Object.assign({}, Data.SAMPLE_NOTE)];
-      Storage.safeJsonSet(LS_NOTES_INIT, true);
-      Storage.safeJsonSet(LS_NOTES, state.notes);
+  function loadAchievements() {
+    const seeded = Storage.safeJsonGet(LS_ACH_INIT, false);
+    const saved = Storage.safeArrayGet(LS_ACH, null);
+    state.achievements = Array.isArray(saved)
+      ? saved.filter((a) => a && typeof a.id === 'string' && typeof a.title === 'string')
+      : [];
+    if (!seeded && state.achievements.length === 0) {
+      state.achievements = [Object.assign({}, Data.SAMPLE_ACHIEVEMENT)];
+      Storage.safeJsonSet(LS_ACH_INIT, true);
+      Storage.safeJsonSet(LS_ACH, state.achievements);
     }
   }
 
-  function persistNotes() {
-    return Storage.safeJsonSet(LS_NOTES, state.notes);
+  function persistAchievements() {
+    return Storage.safeJsonSet(LS_ACH, state.achievements);
+  }
+
+  function loadCustomQuotes() {
+    const saved = Storage.safeArrayGet(LS_CUSTOM_Q, []);
+    state.customQuotes = Array.isArray(saved)
+      ? saved.filter((q) => q && typeof q.text === 'string' && q.text.trim())
+      : [];
+  }
+
+  function persistCustomQuotes() {
+    return Storage.safeJsonSet(LS_CUSTOM_Q, state.customQuotes);
   }
 
   function applyContrast() {
     document.body.classList.toggle('high-contrast', state.highContrast);
-    if (els.btnContrastToggle) {
-      els.btnContrastToggle.setAttribute('aria-pressed', String(state.highContrast));
-    }
+    if (els.btnContrastToggle) els.btnContrastToggle.setAttribute('aria-pressed', String(state.highContrast));
   }
 
   function switchView(viewId) {
+    if (viewId !== 'origami') Origami3D.stopAnimateFolding();
     state.view = viewId;
     document.querySelectorAll('.nav-tab').forEach((btn) => {
       const active = btn.dataset.view === viewId;
@@ -166,18 +190,33 @@
       if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     });
-    ['historia', 'refugio', 'recuerdo'].forEach((id) => {
+    ['origami', '2027', 'atelier', 'mensajes'].forEach((id) => {
       const sec = $(`view-${id}`);
       if (!sec) return;
       const active = id === viewId;
       sec.hidden = !active;
       sec.classList.toggle('is-active', active);
     });
-    if (viewId === 'recuerdo') {
+    if (viewId === 'origami') {
+      window.dispatchEvent(new Event('resize'));
+    } else if (viewId === 'mensajes') {
       renderCardPreview();
     }
   }
 
+  function syncSpinButton(on) {
+    if (!els.btnSpinToggle) return;
+    els.btnSpinToggle.setAttribute('aria-pressed', String(Boolean(on)));
+    els.btnSpinToggle.textContent = on ? 'Girar 3D: On' : 'Girar 3D: Off';
+  }
+
+  function syncAnimButton(running) {
+    if (!els.btnAnimateFolds) return;
+    els.btnAnimateFolds.setAttribute('aria-pressed', String(Boolean(running)));
+    els.btnAnimateFolds.textContent = running ? 'Detener animación' : 'Animar plegado 1→5';
+  }
+
+  /* ---------- SALA 1: Origami 3D ---------- */
   function renderFigureGrid() {
     els.figureGrid.replaceChildren();
     Data.FIGURES.forEach((fig) => {
@@ -186,22 +225,20 @@
       btn.className = 'figure-chip' + (fig.id === state.figureId ? ' is-active' : '');
       btn.dataset.figure = fig.id;
       btn.setAttribute('aria-pressed', String(fig.id === state.figureId));
-
       const strong = document.createElement('strong');
       strong.textContent = fig.shortName;
       const span = document.createElement('span');
       span.textContent = fig.symbol;
       btn.appendChild(strong);
       btn.appendChild(span);
-
       btn.addEventListener('click', () => {
+        Origami3D.stopAnimateFolding();
         state.figureId = fig.id;
         savePrefs();
+        Origami3D.setFigure(fig.id);
         renderFigureGrid();
         renderFold();
         renderCardPreview();
-        const rect = els.origamiStage.getBoundingClientRect();
-        Origami.burstAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
         AudioEng.playTouchChime(Math.random());
       });
       els.figureGrid.appendChild(btn);
@@ -211,14 +248,17 @@
   function renderFold() {
     const foldObj = Data.FOLDS.find((f) => f.id === state.fold) || Data.FOLDS[0];
     const fig = Data.FIGURES.find((f) => f.id === state.figureId) || Data.FIGURES[0];
+    const fGuide = (foldObj.foldingSteps && foldObj.foldingSteps[fig.id]) || { type: 'Valle', pct: state.fold * 20, guide: '' };
 
     els.foldStepLabel.textContent = foldObj.stepLabel;
-    els.stageFoldBadge.textContent = foldObj.stepLabel;
+    els.stageFoldBadge.textContent = `${foldObj.stepLabel} · ${fGuide.pct}%`;
     els.activeFigureBadge.textContent = fig.name;
-    els.activeFigureNote.textContent = fig.subtitle;
     els.foldTitle.textContent = foldObj.title;
     els.foldSubtitle.textContent = foldObj.subtitle;
     els.foldBody.textContent = foldObj.body;
+    els.foldTypeBadge.textContent = `Pliegue ${fGuide.type}`;
+    els.foldGuideText.textContent = fGuide.guide;
+    els.foldProgressBar.style.width = `${fGuide.pct}%`;
     els.foldDetail.textContent = foldObj.detail;
 
     els.btnPrevFold.disabled = state.fold <= 1;
@@ -236,19 +276,326 @@
       els.foldDots.appendChild(dot);
     });
 
-    Origami.renderFigureSvg(els.origamiSvgHost, state.figureId, state.fold);
+    Origami3D.setFigure(state.figureId);
+    Origami3D.setFold(state.fold);
   }
 
   function goToFold(step) {
+    Origami3D.stopAnimateFolding();
     const next = Math.max(1, Math.min(Data.FOLDS.length, step));
     state.fold = next;
     if (!state.visitedFolds.includes(next)) state.visitedFolds.push(next);
     renderFold();
-    const rect = els.origamiStage.getBoundingClientRect();
-    Origami.burstAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
     AudioEng.playTouchChime((next - 1) / Data.FOLDS.length);
   }
 
+  /* ---------- SALA 2: Horizonte 2027 ---------- */
+  function validateBirthInput(rawDay, rawMonth, rawYear) {
+    if (rawDay === '' || rawDay === null || rawDay === undefined) return { ok: false, error: 'Ingresa tu día de nacimiento.' };
+    if (rawMonth === '' || rawMonth === null || rawMonth === undefined) return { ok: false, error: 'Elige tu mes de nacimiento.' };
+    const day = Number(rawDay);
+    const month = Number(rawMonth);
+    if (!Number.isInteger(day) || day < 1 || day > 31) {
+      return { ok: false, error: 'El día debe ser un número entero entre 1 y 31.' };
+    }
+    if (!Number.isInteger(month) || month < 1 || month > 12) {
+      return { ok: false, error: 'El mes debe ser un número entero entre 1 y 12.' };
+    }
+    let year = null;
+    if (rawYear !== '' && rawYear !== null && rawYear !== undefined) {
+      year = Number(rawYear);
+      if (!Number.isInteger(year) || year < 1920 || year > 2026) {
+        return { ok: false, error: 'El año (si lo escribes) debe estar entre 1920 y 2026.' };
+      }
+    }
+    const maxDay = new Date(year !== null ? year : 2024, month, 0).getDate();
+    if (day > maxDay) {
+      return { ok: false, error: 'Ese mes no tiene tantos días; revisa la fecha.' };
+    }
+    return { ok: true, day, month, year };
+  }
+
+  function reduceTo1to9(num) {
+    const absNum = Math.abs(Number(num));
+    if (!Number.isFinite(absNum)) return 9;
+    let n = Math.trunc(absNum);
+    while (n > 9) {
+      n = String(n).split('').reduce((acc, ch) => acc + Number(ch), 0);
+    }
+    return n || 9;
+  }
+
+  function getZodiac(day, month) {
+    const zList = Data.PREDICTION_2027.zodiac;
+    for (const z of zList) {
+      const [sm, sd] = z.start;
+      const [em, ed] = z.end;
+      if (sm <= em) {
+        if ((month === sm && day >= sd) || (month === em && day <= ed)) return z;
+      } else if ((month === sm && day >= sd) || (month === em && day <= ed)) {
+        return z;
+      }
+    }
+    return zList[0];
+  }
+
+  function compute2027Forecast(day, month, year) {
+    const zodiac = getZodiac(day, month);
+    const personalNum = reduceTo1to9(day + month + 2 + 0 + 2 + 7);
+    const profile = Data.PREDICTION_2027.years[personalNum] || Data.PREDICTION_2027.years[1];
+    return { day, month, year: year || null, zodiac, personalNum, profile };
+  }
+
+  function renderForecast(fc) {
+    if (!fc) return;
+    state.forecast = fc;
+    els.forecastResult.hidden = false;
+    els.fZodiacBadge.textContent = `${fc.zodiac.name} · ${fc.zodiac.element}`;
+    els.fYearNumBadge.textContent = `Año Personal ${fc.personalNum}`;
+    els.fColorBadge.textContent = `Color 2027: ${fc.profile.color}`;
+    els.fTitle.textContent = fc.profile.title;
+    els.fMotto.textContent = `“${fc.profile.motto}”`;
+    els.fZodiacNote.textContent = `${fc.zodiac.name}: ${fc.zodiac.note}`;
+
+    els.fPillarsGrid.replaceChildren();
+    [
+      ['Tus Manos y Oficio', fc.profile.pillars.oficio],
+      ['Fuerza y Bienestar', fc.profile.pillars.fuerza],
+      ['Hogar y Cariño', fc.profile.pillars.hogar],
+      ['Puerta Nueva 2027', fc.profile.pillars.puerta]
+    ].forEach(([k, v]) => {
+      const card = document.createElement('div');
+      card.className = 'pillar-card';
+      const st = document.createElement('strong');
+      st.textContent = k;
+      const p = document.createElement('p');
+      p.textContent = v;
+      card.appendChild(st);
+      card.appendChild(p);
+      els.fPillarsGrid.appendChild(card);
+    });
+
+    els.fSeasonsGrid.replaceChildren();
+    fc.profile.seasons.forEach((s) => {
+      const ch = document.createElement('div');
+      ch.className = 'season-chip';
+      ch.textContent = s;
+      els.fSeasonsGrid.appendChild(ch);
+    });
+  }
+
+  /* ---------- SALA 3: Atelier (Conversor + Medidas + Vitrina) ---------- */
+  function renderAchFilters() {
+    els.achFilterPills.replaceChildren();
+    Data.ATELIER_CATEGORIES.forEach((c) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (c.id === state.achFilter ? ' is-active' : '');
+      btn.textContent = c.label;
+      btn.addEventListener('click', () => {
+        state.achFilter = c.id;
+        renderAchFilters();
+        renderAchievements();
+      });
+      els.achFilterPills.appendChild(btn);
+    });
+  }
+
+  function renderAchievements() {
+    const doneCount = state.achievements.filter((a) => a.status === 'terminado').length;
+    const progCount = state.achievements.length - doneCount;
+    els.statDoneCount.textContent = String(doneCount);
+    els.statProgCount.textContent = String(progCount);
+    els.statTotalCount.textContent = String(state.achievements.length);
+
+    const list = state.achFilter === 'todas'
+      ? state.achievements
+      : state.achievements.filter((a) => a.category === state.achFilter);
+
+    els.achievementsList.replaceChildren();
+    if (!list.length) {
+      const empty = document.createElement('p');
+      empty.className = 'empty-state';
+      empty.textContent = 'Aún no hay creaciones en esta categoría. Agrega arriba tu próximo logro o prenda.';
+      els.achievementsList.appendChild(empty);
+      return;
+    }
+
+    const catLabels = { costura: 'Alta Costura', cocina: 'Cocina y Sazón', origami: 'Origami / Porcelana', meta: 'Meta 2027' };
+    list.forEach((a) => {
+      const card = document.createElement('article');
+      card.className = 'ach-card' + (a.status === 'terminado' ? ' is-done' : '');
+      card.setAttribute('role', 'listitem');
+
+      const photoUrl = (a.photoId && state.achPhotosMap[a.photoId]) || a.photoDataUrl || null;
+      if (photoUrl) {
+        const img = document.createElement('img');
+        img.className = 'ach-card-img';
+        img.src = photoUrl;
+        img.alt = a.title;
+        card.appendChild(img);
+      }
+
+      const head = document.createElement('div');
+      head.className = 'ach-head';
+      const tag = document.createElement('span');
+      tag.className = `ach-tag cat-${a.category || 'costura'}`;
+      tag.textContent = catLabels[a.category] || 'Creación';
+      const st = document.createElement('span');
+      st.className = 'ach-status-pill' + (a.status === 'terminado' ? ' is-done' : '');
+      st.textContent = a.status === 'terminado' ? 'Terminado' : 'En progreso';
+      head.appendChild(tag);
+      head.appendChild(st);
+      card.appendChild(head);
+
+      const title = document.createElement('h3');
+      title.className = 'ach-title';
+      title.textContent = a.title;
+      card.appendChild(title);
+
+      if (a.detail) {
+        const p = document.createElement('p');
+        p.className = 'ach-detail';
+        p.textContent = a.detail;
+        card.appendChild(p);
+      }
+      if (a.measures) {
+        const m = document.createElement('p');
+        m.className = 'ach-measures';
+        m.textContent = a.measures;
+        card.appendChild(m);
+      }
+
+      const acts = document.createElement('div');
+      acts.className = 'ach-actions';
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'btn btn-outline btn-sm';
+      toggleBtn.textContent = a.status === 'terminado' ? 'Reabrir' : 'Terminado';
+      toggleBtn.addEventListener('click', () => {
+        const prev = a.status;
+        a.status = prev === 'terminado' ? 'en_progreso' : 'terminado';
+        const res = persistAchievements();
+        if (!res.ok) {
+          a.status = prev;
+          renderAchievements();
+          showToast(`No se pudo actualizar en disco (${res.error}).`);
+          return;
+        }
+        renderAchievements();
+        showToast(a.status === 'terminado' ? 'Logro marcado como terminado.' : 'Logro en progreso.');
+      });
+
+      const waBtn = document.createElement('button');
+      waBtn.type = 'button';
+      waBtn.className = 'btn btn-ghost btn-sm';
+      waBtn.textContent = 'WhatsApp';
+      waBtn.addEventListener('click', () => {
+        const txt = `Mira lo que voy creando (${catLabels[a.category] || 'Atelier'}): ${a.title}${a.detail ? ' — ' + a.detail : ''}${a.measures ? ' [' + a.measures + ']' : ''}`;
+        openWhatsAppShare(txt);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-ghost btn-sm';
+      delBtn.textContent = 'Eliminar';
+      delBtn.addEventListener('click', () => {
+        const idx = state.achievements.findIndex((x) => x.id === a.id);
+        if (idx === -1) return;
+        const removed = state.achievements.splice(idx, 1)[0];
+        const delRes = persistAchievements();
+        if (!delRes.ok) {
+          state.achievements.splice(idx, 0, removed);
+          showToast(`No se pudo eliminar en disco (${delRes.error}).`);
+          return;
+        }
+        state.lastDeletedAch = { item: removed, index: idx };
+        renderAchievements();
+        showToast('Creación eliminada.', 'Deshacer', () => {
+          if (!state.lastDeletedAch) return;
+          const { item, index } = state.lastDeletedAch;
+          state.achievements.splice(Math.min(index, state.achievements.length), 0, item);
+          const uRes = persistAchievements();
+          state.lastDeletedAch = null;
+          renderAchievements();
+          showToast(uRes.ok ? 'Creación restaurada.' : `Restaurada solo en pantalla (${uRes.error}).`);
+        }, 5500);
+      });
+
+      acts.appendChild(toggleBtn);
+      acts.appendChild(waBtn);
+      acts.appendChild(delBtn);
+      card.appendChild(acts);
+      els.achievementsList.appendChild(card);
+    });
+  }
+
+  /* ---------- SALA 4: Mensajes + WhatsApp + Postal ---------- */
+  function getTimeSlot() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 12) return { cat: 'manana', label: 'Buenos días' };
+    if (h >= 12 && h < 19) return { cat: 'tarde', label: 'Buenas tardes' };
+    return { cat: 'noche', label: 'Buenas noches' };
+  }
+
+  function getActiveMessagePool() {
+    if (state.quoteCat === 'momento') {
+      const slot = getTimeSlot();
+      return Data.MESSAGES.filter((m) => m.cat === slot.cat);
+    }
+    if (state.quoteCat === 'mias') {
+      return state.customQuotes;
+    }
+    return Data.MESSAGES.filter((m) => m.cat === state.quoteCat);
+  }
+
+  function currentQuoteObj() {
+    if (state.customQuoteText) return { text: state.customQuoteText, author: 'Horizonte 2027', cat: 'momento' };
+    const pool = getActiveMessagePool();
+    if (!pool.length) return state.quoteCat === 'mias' ? null : Data.MESSAGES[0];
+    return pool[state.quoteIdx % pool.length];
+  }
+
+  function renderQuotePills() {
+    els.quoteCategoryPills.replaceChildren();
+    Data.MESSAGE_CATEGORIES.forEach((c) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (c.id === state.quoteCat ? ' is-active' : '');
+      btn.textContent = c.id === 'mias' ? `Mis frases (${state.customQuotes.length})` : c.label;
+      btn.addEventListener('click', () => {
+        state.quoteCat = c.id;
+        state.quoteIdx = 0;
+        state.customQuoteText = null;
+        savePrefs();
+        renderQuotePills();
+        renderQuote();
+        if (state.view === 'mensajes') renderCardPreview();
+      });
+      els.quoteCategoryPills.appendChild(btn);
+    });
+  }
+
+  function renderQuote() {
+    const slot = getTimeSlot();
+    els.momentGreetingEyebrow.textContent = `${slot.label} · Para compartir`;
+    const q = currentQuoteObj();
+    const catMeta = Data.MESSAGE_CATEGORIES.find((c) => c.id === state.quoteCat);
+    els.dailyQuoteTag.textContent = state.quoteCat === 'momento' ? slot.label : (catMeta ? catMeta.label : 'Frase');
+    const quoteBtns = [els.btnNewQuote, els.btnShareQuoteWa, els.btnCopyQuote, els.btnSpeakQuote, els.btnUseQuoteOnCard];
+    if (!q) {
+      els.dailyQuoteText.textContent = 'Aún no tienes frases guardadas. Escribe la primera abajo.';
+      els.dailyQuoteAuthor.textContent = '— Mis frases';
+      quoteBtns.forEach((b) => { if (b) b.disabled = true; });
+      return;
+    }
+    quoteBtns.forEach((b) => { if (b) b.disabled = false; });
+    els.dailyQuoteText.textContent = `“${q.text}”`;
+    els.dailyQuoteAuthor.textContent = `— ${q.author || 'Con cariño'}`;
+  }
+
+  /* ---------- Carta modal ---------- */
   function renderLetterContent() {
     els.letterBodyHost.replaceChildren();
     Data.RAED_LETTER.paragraphs.forEach((para) => {
@@ -265,18 +612,13 @@
       container.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
     ).filter((el) => el.offsetParent !== null);
     if (!focusables.length) return;
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }
 
   function openLetterModal() {
+    Origami3D.stopAnimateFolding();
     state.lastFocusedBeforeModal = document.activeElement;
     renderLetterContent();
     els.letterModal.hidden = false;
@@ -293,182 +635,7 @@
     }
   }
 
-  function getCategoryMessages(cat) {
-    return Data.MESSAGES.filter((m) => m.cat === cat);
-  }
-
-  function currentQuoteObj() {
-    const list = getCategoryMessages(state.quoteCat);
-    if (!list.length) return Data.MESSAGES[0];
-    return list[state.quoteIdx % list.length];
-  }
-
-  function renderQuotePills() {
-    els.quoteCategoryPills.replaceChildren();
-    Data.MESSAGE_CATEGORIES.forEach((c) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'pill-btn' + (c.id === state.quoteCat ? ' is-active' : '');
-      btn.textContent = c.label;
-      btn.addEventListener('click', () => {
-        state.quoteCat = c.id;
-        state.quoteIdx = 0;
-        savePrefs();
-        renderQuotePills();
-        renderQuote();
-      });
-      els.quoteCategoryPills.appendChild(btn);
-    });
-  }
-
-  function renderQuote() {
-    const q = currentQuoteObj();
-    const catMeta = Data.MESSAGE_CATEGORIES.find((c) => c.id === q.cat);
-    els.dailyQuoteTag.textContent = catMeta ? catMeta.label : 'Para Mile';
-    els.dailyQuoteText.textContent = `“${q.text}”`;
-    els.dailyQuoteAuthor.textContent = `— ${q.author}`;
-  }
-
-  function stopBreathing() {
-    state.breathActive = false;
-    if (state.breathTimer) {
-      clearInterval(state.breathTimer);
-      state.breathTimer = null;
-    }
-    els.btnBreathToggle.setAttribute('aria-pressed', 'false');
-    els.btnBreathToggle.textContent = 'Iniciar pausa';
-    els.breathPhase.textContent = 'Lista para pausar';
-    els.breathCount.textContent = '4 · 4 · 6';
-    els.breathPetals.setAttribute('transform', 'translate(90 90) scale(1)');
-  }
-
-  function startBreathing() {
-    const phases = [
-      { key: 'inhala', label: 'Inhala suave', secs: 4, scale: 1.18 },
-      { key: 'sosten', label: 'Sostén en calma', secs: 4, scale: 1.18 },
-      { key: 'exhala', label: 'Exhala despacio', secs: 6, scale: 0.78 }
-    ];
-    state.breathActive = true;
-    state.breathPhaseIdx = 0;
-    state.breathSecLeft = phases[0].secs;
-    els.btnBreathToggle.setAttribute('aria-pressed', 'true');
-    els.btnBreathToggle.textContent = 'Detener pausa';
-
-    const paint = () => {
-      const ph = phases[state.breathPhaseIdx];
-      els.breathPhase.textContent = ph.label;
-      els.breathCount.textContent = `${state.breathSecLeft} s`;
-      els.breathPetals.setAttribute('transform', `translate(90 90) scale(${ph.scale})`);
-    };
-    AudioEng.playBreathCue(phases[0].key);
-    paint();
-
-    state.breathTimer = setInterval(() => {
-      state.breathSecLeft -= 1;
-      if (state.breathSecLeft <= 0) {
-        state.breathPhaseIdx = (state.breathPhaseIdx + 1) % phases.length;
-        state.breathSecLeft = phases[state.breathPhaseIdx].secs;
-        AudioEng.playBreathCue(phases[state.breathPhaseIdx].key);
-      }
-      paint();
-    }, 1000);
-  }
-
-  function renderNoteFilters() {
-    els.noteFilterPills.replaceChildren();
-    Data.NOTE_CATEGORIES.forEach((c) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'pill-btn' + (c.id === state.noteFilter ? ' is-active' : '');
-      btn.textContent = c.label;
-      btn.addEventListener('click', () => {
-        state.noteFilter = c.id;
-        renderNoteFilters();
-        renderNotes();
-      });
-      els.noteFilterPills.appendChild(btn);
-    });
-  }
-
-  function renderNotes() {
-    const filtered = state.noteFilter === 'todas'
-      ? state.notes
-      : state.notes.filter((n) => n.category === state.noteFilter);
-
-    els.notesCountBadge.textContent = `${state.notes.length} ${state.notes.length === 1 ? 'nota' : 'notas'}`;
-    els.notesList.replaceChildren();
-
-    if (!filtered.length) {
-      const empty = document.createElement('p');
-      empty.className = 'empty-state';
-      empty.textContent = 'Aún no hay apuntes en esta etiqueta. Escribe arriba tu primera medida, receta o nota.';
-      els.notesList.appendChild(empty);
-      return;
-    }
-
-    const catLabels = { costura: 'Costura', recetas: 'Receta', notas: 'Nota' };
-    filtered.forEach((n) => {
-      const card = document.createElement('article');
-      card.className = 'note-item';
-      card.setAttribute('role', 'listitem');
-
-      const head = document.createElement('div');
-      head.className = 'note-item-head';
-
-      const tag = document.createElement('span');
-      tag.className = `note-cat-tag cat-${n.category || 'notas'}`;
-      tag.textContent = catLabels[n.category] || 'Nota';
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'note-del-btn';
-      delBtn.textContent = 'Eliminar';
-      delBtn.addEventListener('click', () => {
-        const idx = state.notes.findIndex((x) => x.id === n.id);
-        if (idx === -1) return;
-        const removed = state.notes.splice(idx, 1)[0];
-        const delRes = persistNotes();
-        if (!delRes.ok) {
-          state.notes.splice(idx, 0, removed);
-          showToast(`No se pudo eliminar en disco (${delRes.error}).`);
-          return;
-        }
-        state.lastDeletedNote = { item: removed, index: idx };
-        renderNotes();
-        showToast('Apunte eliminado.', 'Deshacer', () => {
-          if (!state.lastDeletedNote) return;
-          const { item, index } = state.lastDeletedNote;
-          state.notes.splice(Math.min(index, state.notes.length), 0, item);
-          const undoRes = persistNotes();
-          if (!undoRes.ok) {
-            showToast(`Restaurado solo en pantalla (${undoRes.error}).`);
-          } else {
-            showToast('Apunte restaurado.');
-          }
-          state.lastDeletedNote = null;
-          renderNotes();
-        }, 5500);
-      });
-
-      head.appendChild(tag);
-      head.appendChild(delBtn);
-
-      const title = document.createElement('h3');
-      title.className = 'note-item-title';
-      title.textContent = n.title;
-
-      const body = document.createElement('p');
-      body.className = 'note-item-body';
-      body.textContent = n.body || '';
-
-      card.appendChild(head);
-      card.appendChild(title);
-      if (n.body) card.appendChild(body);
-      els.notesList.appendChild(card);
-    });
-  }
-
-  /* Sonidos y música extra */
+  /* ---------- Audio y medios ---------- */
   function renderSoundscapes() {
     const aState = AudioEng.getState();
     els.soundscapeGrid.replaceChildren();
@@ -503,12 +670,9 @@
 
   function formatTime(sec) {
     const s = Math.max(0, Math.floor(sec || 0));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `${m}:${String(r).padStart(2, '0')}`;
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
 
-  /* Actualiza solo clases activas sin reconstruir la lista (0 DOM thrash) */
   function syncActiveTrackRowHighlight(activeId, isPlaying) {
     els.trackList.querySelectorAll('.track-row').forEach((row) => {
       row.classList.toggle('is-active', Boolean(isPlaying && row.dataset.trackId === activeId));
@@ -520,18 +684,16 @@
     if (!state.tracks.length) {
       const empty = document.createElement('p');
       empty.className = 'muted-sm';
-      empty.textContent = 'Todavía no hay canciones extra. Sube un MP3/M4A/WAV arriba para tener tu música aquí.';
+      empty.textContent = 'Sube un MP3/M4A/WAV arriba para tener tu propia música aquí.';
       els.trackList.appendChild(empty);
       return;
     }
-
     const aState = AudioEng.getState();
     state.tracks.forEach((tr) => {
       const row = document.createElement('div');
       row.className = 'track-row' + (aState.isTrackPlaying && aState.activeTrackId === tr.id ? ' is-active' : '');
       row.dataset.trackId = tr.id;
       row.setAttribute('role', 'listitem');
-
       const info = document.createElement('div');
       info.className = 'track-row-info';
       const name = document.createElement('span');
@@ -539,23 +701,19 @@
       name.textContent = tr.name;
       const sub = document.createElement('span');
       sub.className = 'track-row-sub';
-      sub.textContent = tr.source === 'preload' ? 'Incluida en el regalo' : (tr.volatile ? 'Temporal (memoria)' : 'Guardada en este teléfono');
+      sub.textContent = tr.source === 'preload' ? 'Incluida en el atelier' : (tr.volatile ? 'Temporal (memoria)' : 'Guardada en este teléfono');
       info.appendChild(name);
       info.appendChild(sub);
-
       info.addEventListener('click', async () => {
         els.trackPlayerBar.hidden = false;
         els.trackCurrentTitle.textContent = tr.name;
         const res = await AudioEng.playTrack(tr);
-        if (!res.ok) {
-          showToast(res.error || 'No se pudo reproducir la canción.');
-        }
+        if (!res.ok && !res.cancelled) showToast(res.error || 'No se pudo reproducir.');
         renderSoundscapes();
         updateAudioUI();
         syncActiveTrackRowHighlight(tr.id, res.ok);
         els.btnTrackPlayPause.textContent = res.ok ? 'Pausar' : 'Reproducir';
       });
-
       row.appendChild(info);
       if (tr.source !== 'preload') {
         const del = document.createElement('button');
@@ -564,10 +722,7 @@
         del.textContent = 'Quitar';
         del.addEventListener('click', async () => {
           const delRes = await Storage.deleteTrack(tr.id);
-          if (!delRes.ok) {
-            showToast('No se pudo quitar la canción del almacenamiento.');
-            return;
-          }
+          if (!delRes.ok) { showToast('No se pudo quitar la canción del almacenamiento.'); return; }
           if (AudioEng.getState().activeTrackId === tr.id) {
             AudioEng.clearActiveTrack(tr.id);
             els.trackPlayerBar.hidden = true;
@@ -584,28 +739,24 @@
 
   async function loadMedia() {
     const manifest = window.MileMediaManifest || { photos: [], tracks: [] };
-    const prePhotos = (manifest.photos || []).map((p) => ({
-      id: `preload-${p.src}`,
-      name: p.name || 'Foto',
-      src: p.src,
-      source: 'preload'
-    }));
+    const prePhotos = (manifest.photos || []).map((p) => ({ id: `preload-${p.src}`, name: p.name || 'Foto', src: p.src, source: 'preload' }));
     const localPhotos = await Storage.getPhotos();
     state.photos = prePhotos.concat(localPhotos.map((p) => Object.assign({}, p, { source: 'local' })));
     if (!state.selectedPhotoId || !state.photos.some((p) => p.id === state.selectedPhotoId)) {
       state.selectedPhotoId = state.photos.length ? state.photos[0].id : null;
     }
 
-    const preTracks = (manifest.tracks || []).map((t) => ({
-      id: `preload-${t.src}`,
-      name: t.name || 'Canción',
-      url: t.src,
-      source: 'preload'
-    }));
+    const preTracks = (manifest.tracks || []).map((t) => ({ id: `preload-${t.src}`, name: t.name || 'Canción', url: t.src, source: 'preload' }));
     const localTracks = await Storage.getTracks();
     state.tracks = preTracks.concat(localTracks.map((t) => Object.assign({}, t, { source: 'local' })));
 
+    const achPhotos = await Storage.getAchPhotos();
+    const map = {};
+    achPhotos.forEach((p) => { if (p && p.id && p.dataUrl) map[p.id] = p.dataUrl; });
+    state.achPhotosMap = map;
+
     renderPhotoGallery();
+    renderAchievements();
     renderTrackList();
   }
 
@@ -618,32 +769,28 @@
       els.photoGallery.appendChild(empty);
       return;
     }
-
     state.photos.forEach((ph) => {
       const tile = document.createElement('div');
       tile.className = 'photo-tile' + (ph.id === state.selectedPhotoId ? ' is-selected' : '');
       tile.setAttribute('role', 'listitem');
       tile.setAttribute('tabindex', '0');
-      tile.setAttribute('aria-label', `Usar foto ${ph.name}`);
-
       const img = document.createElement('img');
       img.src = ph.src || ph.dataUrl;
-      img.alt = ph.name || 'Foto de recuerdo';
+      img.alt = ph.name || 'Foto';
       tile.appendChild(img);
-
-      tile.addEventListener('click', () => {
+      const selectPhoto = () => {
         state.selectedPhotoId = ph.id;
         savePrefs();
         renderPhotoGallery();
         renderCardPreview();
-      });
-      tile.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          tile.click();
+      };
+      tile.addEventListener('click', selectPhoto);
+      tile.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          selectPhoto();
         }
       });
-
       if (ph.source !== 'preload') {
         const rm = document.createElement('button');
         rm.type = 'button';
@@ -653,21 +800,15 @@
         rm.addEventListener('click', async (ev) => {
           ev.stopPropagation();
           const delRes = await Storage.deletePhoto(ph.id);
-          if (!delRes.ok) {
-            showToast('No se pudo eliminar la foto del almacenamiento.');
-            return;
-          }
+          if (!delRes.ok) { showToast('No se pudo eliminar la foto del almacenamiento.'); return; }
           state.photos = state.photos.filter((x) => x.id !== ph.id);
-          if (state.selectedPhotoId === ph.id) {
-            state.selectedPhotoId = state.photos.length ? state.photos[0].id : null;
-          }
+          if (state.selectedPhotoId === ph.id) state.selectedPhotoId = state.photos.length ? state.photos[0].id : null;
           savePrefs();
           renderPhotoGallery();
           renderCardPreview();
         });
         tile.appendChild(rm);
       }
-
       els.photoGallery.appendChild(tile);
     });
   }
@@ -689,19 +830,15 @@
     if (!('serviceWorker' in navigator)) return;
     navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
       reg.addEventListener('updatefound', () => {
-        const newWorker = reg.installing;
-        if (!newWorker) return;
-        newWorker.addEventListener('statechange', () => {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
             showToast('Hay una versión nueva disponible.', 'Actualizar', () => {
               let reloaded = false;
-              const doReload = () => {
-                if (reloaded) return;
-                reloaded = true;
-                window.location.reload();
-              };
+              const doReload = () => { if (!reloaded) { reloaded = true; window.location.reload(); } };
               navigator.serviceWorker.addEventListener('controllerchange', doReload, { once: true });
-              newWorker.postMessage({ type: 'SKIP_WAITING' });
+              nw.postMessage({ type: 'SKIP_WAITING' });
               setTimeout(doReload, 1500);
             }, 10000);
           }
@@ -711,19 +848,19 @@
   }
 
   function bindEvents() {
-    // Portada
     els.btnOpenGift.addEventListener('click', () => {
       els.openingOverlay.classList.add('is-hidden');
       setBackgroundInert(false);
       AudioEng.startSynth('porcelana');
       updateAudioUI();
       renderSoundscapes();
-      Origami.burstAt(window.innerWidth / 2, window.innerHeight * 0.42, 26);
+      window.dispatchEvent(new Event('resize'));
+      Origami3D.burstAt(window.innerWidth / 2, window.innerHeight * 0.42, 24);
     });
     els.btnOpenSilent.addEventListener('click', () => {
       els.openingOverlay.classList.add('is-hidden');
       setBackgroundInert(false);
-      Origami.burstAt(window.innerWidth / 2, window.innerHeight * 0.42, 16);
+      window.dispatchEvent(new Event('resize'));
     });
     els.btnReopenCover.addEventListener('click', () => {
       els.openingOverlay.classList.remove('is-hidden');
@@ -731,14 +868,10 @@
       setTimeout(() => els.btnOpenGift.focus(), 20);
     });
 
-    // Topbar
     els.btnAudioQuick.addEventListener('click', () => {
       const a = AudioEng.getState();
-      if (a.isSynthPlaying || a.isTrackPlaying || a.isBreezeOn) {
-        AudioEng.stopAll();
-      } else {
-        AudioEng.startSynth(a.soundscapeId);
-      }
+      if (a.isSynthPlaying || a.isTrackPlaying || a.isBreezeOn) AudioEng.stopAll();
+      else AudioEng.startSynth(a.soundscapeId);
       updateAudioUI();
       renderSoundscapes();
       syncActiveTrackRowHighlight(a.activeTrackId, AudioEng.getState().isTrackPlaying);
@@ -747,7 +880,10 @@
       const open = els.audioDrawer.hidden;
       els.audioDrawer.hidden = !open;
       els.btnAudioDrawer.setAttribute('aria-expanded', String(open));
-      if (open) renderSoundscapes();
+      if (open) {
+        renderSoundscapes();
+        if (window.scrollY > 40) els.audioDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     });
     els.btnCloseAudioDrawer.addEventListener('click', () => {
       els.audioDrawer.hidden = true;
@@ -770,99 +906,69 @@
       els.btnInstallApp.hidden = true;
     });
     els.btnInstallCard.addEventListener('click', () => {
-      if (state.deferredInstallPrompt) {
-        els.btnInstallApp.click();
-      } else {
-        showToast('En Chrome/Safari: menú compartir → “Añadir a pantalla de inicio”.', null, null, 5200);
-      }
+      if (state.deferredInstallPrompt) els.btnInstallApp.click();
+      else showToast('En Chrome/Safari: menú compartir → “Añadir a pantalla de inicio”.', null, null, 5200);
     });
 
-    // Audio drawer controls
-    els.btnBreezeToggle.addEventListener('click', () => {
-      AudioEng.setBreeze(!AudioEng.getState().isBreezeOn);
-      updateAudioUI();
-    });
+    els.btnBreezeToggle.addEventListener('click', () => { AudioEng.setBreeze(!AudioEng.getState().isBreezeOn); updateAudioUI(); });
     els.volumeSlider.addEventListener('input', (e) => AudioEng.setVolume(e.target.value));
     els.btnStopAllAudio.addEventListener('click', () => {
-      AudioEng.stopAll();
-      Speech.stop();
-      updateAudioUI();
-      renderSoundscapes();
-      syncActiveTrackRowHighlight(null, false);
+      AudioEng.stopAll(); Speech.stop(); updateAudioUI(); renderSoundscapes(); syncActiveTrackRowHighlight(null, false);
     });
-
     els.btnTrackPlayPause.addEventListener('click', async () => {
       const a = AudioEng.getState();
-      if (a.isTrackPlaying) {
-        AudioEng.pauseTrack(true);
-        els.btnTrackPlayPause.textContent = 'Reproducir';
-      } else {
+      if (a.isTrackPlaying) { AudioEng.pauseTrack(true); els.btnTrackPlayPause.textContent = 'Reproducir'; }
+      else {
         const tr = state.tracks.find((x) => x.id === a.activeTrackId);
         if (tr) {
           const res = await AudioEng.playTrack(tr);
           if (res.ok) els.btnTrackPlayPause.textContent = 'Pausar';
-          else if (!res.cancelled) showToast(res.error || 'No se pudo reanudar la canción.');
+          else if (!res.cancelled) showToast(res.error || 'No se pudo reanudar.');
         }
       }
       updateAudioUI();
     });
-
     els.trackSeekSlider.addEventListener('pointerdown', () => { state.isSeekingTrack = true; });
     els.trackSeekSlider.addEventListener('pointerup', () => { state.isSeekingTrack = false; });
-    els.trackSeekSlider.addEventListener('change', (e) => {
-      AudioEng.seekTrack(Number(e.target.value));
-      state.isSeekingTrack = false;
-    });
-
+    els.trackSeekSlider.addEventListener('change', (e) => { AudioEng.seekTrack(Number(e.target.value)); state.isSeekingTrack = false; });
     els.trackFileInput.addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (!Storage.isValidAudioFile(file)) {
-        showToast('Formato no compatible. Elige MP3, M4A, WAV u OGG.');
-        return;
-      }
-      if (file.size > MAX_AUDIO_BYTES) {
-        showToast('La canción supera el límite de 25 MB para este teléfono.');
-        return;
-      }
+      if (!Storage.isValidAudioFile(file)) { showToast('Formato no compatible. Elige MP3, M4A, WAV u OGG.'); return; }
+      if (file.size > MAX_AUDIO_BYTES) { showToast('La canción supera el límite de 25 MB para este teléfono.'); return; }
       const cleanName = file.name.replace(/\.[^.]+$/, '');
-      const rec = {
-        id: `track-${Date.now()}`,
-        name: cleanName,
-        blob: file,
-        addedAt: Date.now()
-      };
+      const rec = { id: `track-${Date.now()}`, name: cleanName, blob: file, addedAt: Date.now() };
       const saved = await Storage.putTrack(rec);
-      const item = Object.assign({}, saved.record || rec, { source: 'local' });
-      state.tracks.push(item);
+      state.tracks.push(Object.assign({}, saved.record || rec, { source: 'local' }));
       renderTrackList();
-      showToast(saved.ok ? `Canción “${cleanName}” guardada.` : `Cargada en memoria temporal (${saved.error}).`);
+      showToast(saved.ok ? `Canción “${cleanName}” guardada.` : `En memoria temporal (${saved.error}).`);
     });
 
     // Navegación
-    document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.addEventListener('click', () => switchView(btn.dataset.view));
-    });
+    document.querySelectorAll('.nav-tab').forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.view)));
 
-    // Escenario Origami
-    els.origamiStage.addEventListener('click', (ev) => {
-      Origami.burstAt(ev.clientX, ev.clientY, 20);
-      AudioEng.playTouchChime(ev.clientX / Math.max(1, window.innerWidth));
+    // Controles 3D
+    Origami3D.setCallbacks({
+      onAutoSpinChange: syncSpinButton,
+      onAnimStateChange: syncAnimButton
     });
-    els.origamiStage.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' || ev.key === ' ') {
-        ev.preventDefault();
-        const rect = els.origamiStage.getBoundingClientRect();
-        Origami.burstAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 20);
-        AudioEng.playTouchChime(Math.random());
+    els.btnSpinToggle.addEventListener('click', () => syncSpinButton(Origami3D.toggleAutoSpin()));
+    els.btnAnimateFolds.addEventListener('click', () => {
+      if (Origami3D.isAnimating()) {
+        Origami3D.stopAnimateFolding();
+        return;
       }
+      Origami3D.animateFolding((st) => {
+        state.fold = st;
+        if (!state.visitedFolds.includes(st)) state.visitedFolds.push(st);
+        renderFold();
+      });
     });
-    document.addEventListener('pointermove', (ev) => {
-      if (ev.buttons > 0 || ev.pointerType === 'touch') {
-        Origami.spawnPointerSpark(ev.clientX, ev.clientY);
-      }
-    }, { passive: true });
+    els.btnReset3d.addEventListener('click', () => {
+      Origami3D.resetView();
+      syncSpinButton(true);
+    });
 
     // Pliegues
     els.btnPrevFold.addEventListener('click', () => goToFold(state.fold - 1));
@@ -876,95 +982,234 @@
       Speech.speak(`${f.title}. ${f.body} ${f.detail}`);
     });
 
-    // Refugio
+    // Predicción 2027
+    els.birthForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = validateBirthInput(els.birthDay.value, els.birthMonth.value, els.birthYear.value);
+      if (!v.ok) {
+        showToast(v.error);
+        return;
+      }
+      state.birth = { day: v.day, month: v.month, year: v.year };
+      Storage.safeJsonSet(LS_BIRTH, state.birth);
+      renderForecast(compute2027Forecast(v.day, v.month, v.year));
+      showToast('Tu Horizonte 2027 está listo.');
+    });
+    els.btnApply2027Figure.addEventListener('click', () => {
+      if (!state.forecast) return;
+      state.figureId = state.forecast.profile.figure;
+      savePrefs();
+      renderFigureGrid();
+      renderFold();
+      switchView('origami');
+      showToast(`Figura guía ${state.figureId} lista en 3D.`);
+    });
+    els.btnShare2027Wa.addEventListener('click', () => {
+      if (!state.forecast) return;
+      const fc = state.forecast;
+      openWhatsAppShare(`Mi Horizonte 2027 (${fc.zodiac.name} · Año Personal ${fc.personalNum}): ${fc.profile.title}. “${fc.profile.motto}”`);
+    });
+    els.btnUse2027OnCard.addEventListener('click', () => {
+      if (!state.forecast) return;
+      state.customQuoteText = state.forecast.profile.motto;
+      renderQuote();
+      switchView('mensajes');
+      renderCardPreview();
+      showToast('Lema 2027 aplicado a tu postal.');
+    });
+
+    // Atelier: conversor cm <-> in
+    let convLock = false;
+    els.convCm.addEventListener('input', () => {
+      if (convLock) return;
+      convLock = true;
+      const v = parseFloat(els.convCm.value);
+      els.convIn.value = Number.isFinite(v) ? (v / 2.54).toFixed(2) : '';
+      convLock = false;
+    });
+    els.convIn.addEventListener('input', () => {
+      if (convLock) return;
+      convLock = true;
+      const v = parseFloat(els.convIn.value);
+      els.convCm.value = Number.isFinite(v) ? (v * 2.54).toFixed(2) : '';
+      convLock = false;
+    });
+
+    // Atelier: ficha rápida de medidas
+    els.measureForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const client = (els.mClient.value || '').trim();
+      const fabric = (els.mFabric.value || '').trim();
+      const parts = [];
+      if (els.mBusto.value.trim()) parts.push(`Busto: ${els.mBusto.value.trim()}`);
+      if (els.mCintura.value.trim()) parts.push(`Cintura: ${els.mCintura.value.trim()}`);
+      if (els.mCadera.value.trim()) parts.push(`Cadera: ${els.mCadera.value.trim()}`);
+      if (els.mLargo.value.trim()) parts.push(`Largo: ${els.mLargo.value.trim()}`);
+      if (!client && !parts.length) { showToast('Escribe al menos el nombre de la prenda o una medida.'); return; }
+      const ach = {
+        id: `m-${Date.now()}`,
+        category: 'costura',
+        status: 'en_progreso',
+        title: client || 'Ficha de medidas',
+        detail: fabric ? `Tela: ${fabric}` : '',
+        measures: parts.join(' · '),
+        photoId: null,
+        createdAt: new Date().toISOString()
+      };
+      state.achievements.unshift(ach);
+      const res = persistAchievements();
+      if (!res.ok) {
+        state.achievements.shift();
+        renderAchievements();
+        showToast(`No se pudo guardar la ficha (${res.error}).`);
+        return;
+      }
+      ['mClient', 'mFabric', 'mBusto', 'mCintura', 'mCadera', 'mLargo'].forEach((k) => { els[k].value = ''; });
+      renderAchievements();
+      showToast('Ficha de medidas guardada en tu Vitrina.');
+    });
+
+    // Atelier: logros + foto opcional (foto persistida en IndexedDB, nunca en localStorage)
+    els.achPhotoInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) { showToast('Elige un archivo de imagen válido.'); return; }
+      if (file.size > MAX_IMAGE_BYTES) { showToast('La imagen supera el límite de 15 MB.'); return; }
+      try {
+        state.pendingAchPhotoData = await Storage.resizeImageToDataUrl(file, 640);
+        els.achPhotoName.textContent = `Foto lista: ${file.name}`;
+      } catch (err) {
+        showToast(err && err.message ? err.message : 'Imagen no válida.');
+      }
+    });
+    els.achievementForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = (els.achTitle.value || '').trim();
+      const detail = (els.achDetail.value || '').trim();
+      if (!title && !detail) { showToast('Escribe el nombre de tu logro o creación.'); els.achTitle.focus(); return; }
+      const achId = `ach-${Date.now()}-${Math.floor(Math.random() * 999)}`;
+      let photoId = null;
+      let photoSaveNote = '';
+      if (state.pendingAchPhotoData) {
+        photoId = `achp-${achId}`;
+        const pRes = await Storage.putAchPhoto({ id: photoId, dataUrl: state.pendingAchPhotoData, addedAt: Date.now() });
+        state.achPhotosMap[photoId] = state.pendingAchPhotoData;
+        if (!pRes.ok) photoSaveNote = ` (foto temporal: ${pRes.error})`;
+      }
+      const ach = {
+        id: achId,
+        category: els.achCategory.value || 'costura',
+        status: els.achStatus.value || 'en_progreso',
+        title: title || detail.slice(0, 44),
+        detail,
+        measures: '',
+        photoId,
+        createdAt: new Date().toISOString()
+      };
+      state.achievements.unshift(ach);
+      const res = persistAchievements();
+      if (!res.ok) {
+        state.achievements.shift();
+        if (photoId) {
+          delete state.achPhotosMap[photoId];
+          await Storage.deleteAchPhoto(photoId);
+        }
+        renderAchievements();
+        showToast(`No se pudo guardar el logro (${res.error}).`);
+        return;
+      }
+      els.achTitle.value = '';
+      els.achDetail.value = '';
+      els.achPhotoName.textContent = '';
+      state.pendingAchPhotoData = null;
+      renderAchievements();
+      showToast(`Logro agregado a tu Vitrina.${photoSaveNote}`);
+    });
+
+    // Mensajes + WhatsApp + copiar + frases propias
     els.btnNewQuote.addEventListener('click', () => {
+      if (!currentQuoteObj()) return;
+      state.customQuoteText = null;
       state.quoteIdx += 1;
       renderQuote();
+      if (state.view === 'mensajes') renderCardPreview();
+    });
+    els.btnShareQuoteWa.addEventListener('click', () => {
+      const q = currentQuoteObj();
+      if (!q) return;
+      openWhatsAppShare(`“${q.text}” — ${q.author || 'Atelier Mile'}`);
+    });
+    els.btnCopyQuote.addEventListener('click', async () => {
+      const q = currentQuoteObj();
+      if (!q) return;
+      const txt = `“${q.text}” — ${q.author || ''}`;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('Mensaje copiado para pegar en WhatsApp.');
+      } catch (_err) {
+        showToast('No se pudo copiar automáticamente; mantén presionado el texto.');
+      }
     });
     els.btnSpeakQuote.addEventListener('click', () => {
       const q = currentQuoteObj();
-      Speech.speak(`${q.text}`);
+      if (q) Speech.speak(q.text);
     });
     els.btnUseQuoteOnCard.addEventListener('click', () => {
-      switchView('recuerdo');
+      if (!currentQuoteObj()) return;
       renderCardPreview();
-      showToast('Frase aplicada a tu postal.');
+      showToast('Mensaje aplicado a la postal.');
     });
-    els.btnBreathToggle.addEventListener('click', () => {
-      if (state.breathActive) stopBreathing();
-      else startBreathing();
-    });
-
-    // Notas del Costurero
-    els.noteForm.addEventListener('submit', (e) => {
+    els.customQuoteForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const title = (els.noteTitle.value || '').trim();
-      const body = (els.noteBody.value || '').trim();
-      if (!title && !body) {
-        showToast('Escribe un título o un detalle antes de guardar.');
-        els.noteTitle.focus();
+      const text = (els.customQuoteInput.value || '').trim();
+      if (!text) { showToast('Escribe una frase primero.'); return; }
+      const item = { id: `cq-${Date.now()}`, cat: 'mias', text, author: 'Mi frase' };
+      state.customQuotes.unshift(item);
+      const res = persistCustomQuotes();
+      if (!res.ok) {
+        state.customQuotes.shift();
+        renderQuotePills();
+        renderQuote();
+        showToast(`No se pudo guardar la frase (${res.error}).`);
         return;
       }
-      const note = {
-        id: `n-${Date.now()}-${Math.floor(Math.random() * 999)}`,
-        category: els.noteCategory.value || 'notas',
-        title: title || body.slice(0, 42),
-        body,
-        createdAt: new Date().toISOString()
-      };
-      state.notes.unshift(note);
-      const res = persistNotes();
-      els.noteTitle.value = '';
-      els.noteBody.value = '';
-      renderNotes();
-      showToast(res.ok ? 'Apunte guardado en tu teléfono.' : 'No se pudo persistir en disco.');
+      els.customQuoteInput.value = '';
+      state.quoteCat = 'mias';
+      state.quoteIdx = 0;
+      state.customQuoteText = null;
+      renderQuotePills();
+      renderQuote();
+      if (state.view === 'mensajes') renderCardPreview();
+      showToast('Frase guardada en Mis frases.');
     });
 
-    // Postal y fotos
-    els.cardFormatPills.querySelectorAll('.pill-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.cardFormat = btn.dataset.format;
-        els.cardFormatPills.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
-        renderCardPreview();
-      });
-    });
-    els.cardFramePills.querySelectorAll('.pill-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.cardFrame = btn.dataset.frame;
-        els.cardFramePills.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
-        renderCardPreview();
-      });
-    });
-    els.chkIncludePhoto.addEventListener('change', (e) => {
-      state.includePhoto = Boolean(e.target.checked);
+    // Postal + fotos
+    els.cardFormatPills.querySelectorAll('.pill-btn').forEach((btn) => btn.addEventListener('click', () => {
+      state.cardFormat = btn.dataset.format;
+      els.cardFormatPills.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
       renderCardPreview();
-    });
-    els.btnCycleCardQuote.addEventListener('click', () => {
-      state.quoteIdx += 1;
-      renderQuote();
+    }));
+    els.cardFramePills.querySelectorAll('.pill-btn').forEach((btn) => btn.addEventListener('click', () => {
+      state.cardFrame = btn.dataset.frame;
+      els.cardFramePills.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
       renderCardPreview();
-    });
-    els.btnDownloadCard.addEventListener('click', () => {
-      CardExport.downloadCanvas(els.cardPreviewCanvas, `Postal_Jamile_Mile_${state.cardFormat}.png`);
-      showToast('Descargando postal PNG...');
-    });
+    }));
+    els.chkIncludePhoto.addEventListener('change', (e) => { state.includePhoto = Boolean(e.target.checked); renderCardPreview(); });
+    els.btnDownloadCard.addEventListener('click', () => { CardExport.downloadCanvas(els.cardPreviewCanvas, `Postal_Jamile_Mile_${state.cardFormat}.png`); showToast('Descargando postal PNG...'); });
     els.btnShareCard.addEventListener('click', async () => {
       const res = await CardExport.shareOrDownload(els.cardPreviewCanvas, `Postal_Jamile_Mile_${state.cardFormat}.png`);
       if (res.mode === 'download') showToast('Postal descargada para enviar por WhatsApp.');
     });
-
     els.photoFileInput.addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) { showToast('Elige un archivo de imagen válido.'); return; }
+      if (file.size > MAX_IMAGE_BYTES) { showToast('La imagen supera el límite de 15 MB.'); return; }
       try {
         const dataUrl = await Storage.resizeImageToDataUrl(file, 720);
-        const rec = {
-          id: `photo-${Date.now()}`,
-          name: file.name.replace(/\.[^.]+$/, ''),
-          dataUrl,
-          addedAt: Date.now()
-        };
+        const rec = { id: `photo-${Date.now()}`, name: file.name.replace(/\.[^.]+$/, ''), dataUrl, addedAt: Date.now() };
         const saved = await Storage.putPhoto(rec);
         const item = Object.assign({}, saved.record || rec, { source: 'local' });
         state.photos.push(item);
@@ -972,55 +1217,39 @@
         savePrefs();
         renderPhotoGallery();
         renderCardPreview();
-        showToast(saved.ok ? 'Foto añadida a tu álbum y postal.' : `Foto en memoria temporal (${saved.error}).`);
+        showToast(saved.ok ? 'Foto añadida a tu álbum y postal.' : `En memoria temporal (${saved.error}).`);
       } catch (err) {
         showToast(err && err.message ? err.message : 'No se pudo cargar la foto.');
       }
     });
 
-    // Modal carta
+    // Carta y teclado
     els.btnCloseLetter.addEventListener('click', closeLetterModal);
     els.btnCloseLetterBottom.addEventListener('click', closeLetterModal);
-    els.letterModal.addEventListener('click', (e) => {
-      if (e.target === els.letterModal) closeLetterModal();
-    });
-    els.btnSpeakLetter.addEventListener('click', () => {
-      Speech.speak(`${Data.RAED_LETTER.title}. ${Data.RAED_LETTER.paragraphs.join(' ')} ${Data.RAED_LETTER.signature}`);
-    });
-
-    // Teclado (Escape + Focus trap)
+    els.letterModal.addEventListener('click', (e) => { if (e.target === els.letterModal) closeLetterModal(); });
+    els.btnSpeakLetter.addEventListener('click', () => Speech.speak(`${Data.RAED_LETTER.title}. ${Data.RAED_LETTER.paragraphs.join(' ')} ${Data.RAED_LETTER.signature}`));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (!els.letterModal.hidden) { closeLetterModal(); return; }
-        if (!els.audioDrawer.hidden) {
-          els.audioDrawer.hidden = true;
-          els.btnAudioDrawer.setAttribute('aria-expanded', 'false');
-          return;
-        }
+        if (!els.audioDrawer.hidden) { els.audioDrawer.hidden = true; els.btnAudioDrawer.setAttribute('aria-expanded', 'false'); return; }
         if (!els.openingOverlay.classList.contains('is-hidden')) {
-          els.openingOverlay.classList.add('is-hidden');
-          setBackgroundInert(false);
+          els.openingOverlay.classList.add('is-hidden'); setBackgroundInert(false);
         }
-      } else if (!els.letterModal.hidden) {
-        trapFocus(els.letterModal, e);
-      } else if (!els.openingOverlay.classList.contains('is-hidden')) {
-        trapFocus(els.openingOverlay, e);
-      }
+      } else if (!els.letterModal.hidden) trapFocus(els.letterModal, e);
+      else if (!els.openingOverlay.classList.contains('is-hidden')) trapFocus(els.openingOverlay, e);
     });
+    document.addEventListener('pointermove', (ev) => {
+      if (ev.buttons > 0 || ev.pointerType === 'touch') Origami3D.spawnPointerSpark(ev.clientX, ev.clientY);
+    }, { passive: true });
 
-    // Instalador PWA
     window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      state.deferredInstallPrompt = e;
-      els.btnInstallApp.hidden = false;
+      e.preventDefault(); state.deferredInstallPrompt = e; els.btnInstallApp.hidden = false;
     });
 
-    // Callbacks de audio desacoplados
     AudioEng.setCallbacks({
       onTrackProgress: (info) => {
         if (state.isSeekingTrack || !info.duration) return;
-        const pct = Math.max(0, Math.min(100, (info.currentTime / info.duration) * 100));
-        els.trackSeekSlider.value = String(pct);
+        els.trackSeekSlider.value = String(Math.max(0, Math.min(100, (info.currentTime / info.duration) * 100)));
         els.trackTimeLabel.textContent = `${formatTime(info.currentTime)} / ${formatTime(info.duration)}`;
       },
       onTrackStateChange: (info) => {
@@ -1030,53 +1259,55 @@
       }
     });
 
-    // Resiliencia bfcache
     window.addEventListener('pagehide', (e) => {
-      if (e.persisted) {
-        Origami.pauseLoop();
-        AudioEng.pauseForBfcache();
-      }
+      if (e.persisted) { Origami3D.pauseLoop(); AudioEng.pauseForBfcache(); }
     });
     window.addEventListener('pageshow', (e) => {
-      if (e.persisted) {
-        Origami.resumeLoop();
-        AudioEng.resumeAfterBfcache();
-      }
+      if (e.persisted) { Origami3D.resumeLoop(); AudioEng.resumeAfterBfcache(); }
     });
   }
+
+  /* Exponer cálculo 2027 para pruebas deterministas */
+  window.MileForecast = { compute2027Forecast, validateBirthInput, reduceTo1to9, getZodiac };
 
   function init() {
     cacheElements();
     loadPrefs();
-    loadNotes();
-    Origami.init(els.porcelainCanvas);
+    loadAchievements();
+    loadCustomQuotes();
+    Origami3D.init(els.porcelainCanvas, els.origami3dCanvas);
     renderFigureGrid();
     renderFold();
+    renderAchFilters();
+    renderAchievements();
     renderQuotePills();
     renderQuote();
-    renderNoteFilters();
-    renderNotes();
     renderSoundscapes();
+
+    const savedBirth = Storage.safeJsonGet(LS_BIRTH, null);
+    if (savedBirth && typeof savedBirth === 'object') {
+      const vb = validateBirthInput(savedBirth.day, savedBirth.month, savedBirth.year === undefined ? '' : savedBirth.year);
+      if (vb.ok) {
+        els.birthDay.value = String(vb.day);
+        els.birthMonth.value = String(vb.month);
+        if (vb.year !== null) els.birthYear.value = String(vb.year);
+        renderForecast(compute2027Forecast(vb.day, vb.month, vb.year));
+      }
+    }
+
     bindEvents();
     setBackgroundInert(true);
     setTimeout(() => {
-      if (els.btnOpenGift && !els.openingOverlay.classList.contains('is-hidden')) {
-        els.btnOpenGift.focus();
-      }
+      if (els.btnOpenGift && !els.openingOverlay.classList.contains('is-hidden')) els.btnOpenGift.focus();
     }, 30);
     registerServiceWorker();
     loadGoogleFontsAsync();
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        if (state.view === 'recuerdo') renderCardPreview();
-      }).catch(() => {});
+      document.fonts.ready.then(() => { if (state.view === 'mensajes') renderCardPreview(); }).catch(() => {});
     }
     loadMedia().then(() => renderCardPreview());
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

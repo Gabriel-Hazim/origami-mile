@@ -1,14 +1,14 @@
 {
-  "name": "JAMILE · Origami de Porcelana y Oro",
-  "short_name": "Para Mile",
-  "description": "Un regalo de porcelana Kintsugi, origami e hilo dorado de tu hermano Raed para Jamile (mi hermanita Mile): historia en cinco pliegues, música cálida y libreta personal.",
+  "name": "JAMILE · Atelier de Origami 3D y Porcelana",
+  "short_name": "Atelier Mile",
+  "description": "Atelier de Origami 3D, Porcelana Kintsugi y Costura de tu hermano Raed para Jamile (mi hermanita Mile): figuras 3D plegables, horizonte 2027, vitrina de logros y mensajes para WhatsApp.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FBF6EE",
-  "theme_color": "#FBF6EE",
+  "background_color": "#F9F4EC",
+  "theme_color": "#F9F4EC",
   "icons": [
     {
       "src": "./assets/icon-192.png",

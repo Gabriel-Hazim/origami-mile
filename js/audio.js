@@ -162,6 +162,22 @@ window.MileAudio = (function () {
     return buf;
   }
 
+  function cleanupBreezeNodes() {
+    if (breezeStopTimer) {
+      clearTimeout(breezeStopTimer);
+      breezeStopTimer = null;
+    }
+    if (breezeNode) {
+      try { breezeNode.stop(); } catch (_err) {}
+      try { breezeNode.disconnect(); } catch (_err) {}
+      breezeNode = null;
+    }
+    if (breezeGain) {
+      try { breezeGain.disconnect(); } catch (_err) {}
+      breezeGain = null;
+    }
+  }
+
   function setBreeze(on) {
     isBreezeOn = Boolean(on);
     if (breezeStopTimer) {
@@ -189,18 +205,7 @@ window.MileAudio = (function () {
       applyGain();
     } else if (breezeGain && ctx) {
       breezeGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
-      breezeStopTimer = setTimeout(() => {
-        if (breezeNode) {
-          try { breezeNode.stop(); } catch (_err) {}
-          try { breezeNode.disconnect(); } catch (_err) {}
-          breezeNode = null;
-        }
-        if (breezeGain) {
-          try { breezeGain.disconnect(); } catch (_err) {}
-          breezeGain = null;
-        }
-        breezeStopTimer = null;
-      }, 650);
+      breezeStopTimer = setTimeout(cleanupBreezeNodes, 650);
     }
     return isBreezeOn;
   }
@@ -214,13 +219,6 @@ window.MileAudio = (function () {
     const pent = [349.23, 392.00, 440.00, 523.25, 587.33, 659.25];
     const idx = Math.floor(Math.max(0, Math.min(0.999, pitchFactor || Math.random())) * pent.length);
     playMusicBoxNote(pent[idx], ctx.currentTime + 0.01, 1.1, 0.085);
-  }
-
-  function playBreathCue(phase) {
-    if (!ctx || ctx.state !== 'running') return;
-    if (!isSynthPlaying && !isTrackPlaying) applyGain();
-    const freq = phase === 'inhala' ? 349.23 : phase === 'sosten' ? 440.00 : 261.63;
-    playMusicBoxNote(freq, ctx.currentTime + 0.01, 1.5, 0.06);
   }
 
   function ensureAudioElement() {
@@ -387,9 +385,8 @@ window.MileAudio = (function () {
       clearInterval(synthTimer);
       synthTimer = null;
     }
-    if (breezeStopTimer) {
-      clearTimeout(breezeStopTimer);
-      breezeStopTimer = null;
+    if (breezeStopTimer || !isBreezeOn) {
+      cleanupBreezeNodes();
     }
     if (audioEl && !audioEl.paused) {
       audioEl.pause();
@@ -415,7 +412,6 @@ window.MileAudio = (function () {
     stopSynth,
     setBreeze,
     playTouchChime,
-    playBreathCue,
     playTrack,
     pauseTrack,
     clearActiveTrack,

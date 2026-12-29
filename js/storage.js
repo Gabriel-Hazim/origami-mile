@@ -1,14 +1,16 @@
 /* Almacenamiento seguro — IndexedDB (fotos y canciones) + localStorage resiliente */
 window.MileStorage = (function () {
   const DB_NAME = 'MileOrigamiDB';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORE_PHOTOS = 'photos';
+  const STORE_ACH_PHOTOS = 'ach_photos';
   const STORE_TRACKS = 'tracks';
   const AUDIO_EXT_RE = /\.(mp3|m4a|wav|ogg|aac|flac|opus|webm)$/i;
 
   let dbPromise = null;
   const memoryFallback = {
     photos: [],
+    ach_photos: [],
     tracks: []
   };
 
@@ -61,6 +63,9 @@ window.MileStorage = (function () {
           const db = ev.target.result;
           if (!db.objectStoreNames.contains(STORE_PHOTOS)) {
             db.createObjectStore(STORE_PHOTOS, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(STORE_ACH_PHOTOS)) {
+            db.createObjectStore(STORE_ACH_PHOTOS, { keyPath: 'id' });
           }
           if (!db.objectStoreNames.contains(STORE_TRACKS)) {
             db.createObjectStore(STORE_TRACKS, { keyPath: 'id' });
@@ -190,6 +195,7 @@ window.MileStorage = (function () {
 
   return {
     STORE_PHOTOS,
+    STORE_ACH_PHOTOS,
     STORE_TRACKS,
     safeJsonGet,
     safeJsonSet,
@@ -199,6 +205,9 @@ window.MileStorage = (function () {
     putPhoto: (rec) => putRecord(STORE_PHOTOS, rec),
     getPhotos: () => getAllRecords(STORE_PHOTOS),
     deletePhoto: (id) => deleteRecord(STORE_PHOTOS, id),
+    putAchPhoto: (rec) => putRecord(STORE_ACH_PHOTOS, rec),
+    getAchPhotos: () => getAllRecords(STORE_ACH_PHOTOS),
+    deleteAchPhoto: (id) => deleteRecord(STORE_ACH_PHOTOS, id),
     putTrack: (rec) => putRecord(STORE_TRACKS, rec),
     getTracks: () => getAllRecords(STORE_TRACKS),
     deleteTrack: (id) => deleteRecord(STORE_TRACKS, id),

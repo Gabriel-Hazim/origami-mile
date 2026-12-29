@@ -172,6 +172,9 @@ window.MileCardExport = (function () {
 
     canvas.width = w;
     canvas.height = h;
+    canvas.style.aspectRatio = isSquare ? '1 / 1' : '9 / 16';
+    canvas.style.width = isSquare ? 'min(100%, 340px)' : 'min(100%, 230px)';
+    canvas.style.height = 'auto';
     const ctx = canvas.getContext('2d');
 
     // Fondo porcelana cálida

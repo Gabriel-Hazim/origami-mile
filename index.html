@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FBF6EE" />
+  <meta name="theme-color" content="#F9F4EC" />
   <meta name="color-scheme" content="light" />
-  <meta name="description" content="Un detalle de origami en porcelana y oro de tu hermano Raed para Jamile (mi hermanita Mile): una historia en cinco pliegues, música cálida y una libreta personal." />
+  <meta name="description" content="Atelier de Origami 3D, Porcelana Kintsugi y Costura hecho por tu hermano Raed para Jamile (mi hermanita Mile): figuras 3D plegables, predicción 2027, vitrina de logros y mensajes para WhatsApp." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="JAMILE · Origami de Porcelana y Oro" />
-  <meta property="og:description" content="De tu hermano Raed para mi hermanita Mile. Cinco pliegues de cariño y gratitud, música serena y un espacio tuyo." />
+  <meta property="og:title" content="JAMILE · Atelier de Origami 3D y Porcelana" />
+  <meta property="og:description" content="De tu hermano Raed para mi hermanita Mile. Origami 3D interactivo, tu horizonte 2027, vitrina de costura y logros, y mensajes para compartir." />
   <meta property="og:url" content="https://gabriel-hazim.github.io/origami-mile/" />
   <meta property="og:image" content="https://gabriel-hazim.github.io/origami-mile/assets/og-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="JAMILE · Origami de Porcelana y Oro" />
-  <meta name="twitter:description" content="Un regalo de porcelana, origami e hilo dorado de tu hermano Raed para Jamile (mi hermanita Mile)." />
+  <meta name="twitter:title" content="JAMILE · Atelier de Origami 3D y Porcelana" />
+  <meta name="twitter:description" content="Un atelier de porcelana, origami 3D e hilo dorado de tu hermano Raed para Jamile (mi hermanita Mile)." />
   <meta name="twitter:image" content="https://gabriel-hazim.github.io/origami-mile/assets/og-preview.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Para Mile" />
-  <title>JAMILE · Origami de Porcelana y Oro — Para mi hermanita Mile</title>
+  <meta name="apple-mobile-web-app-title" content="Atelier Mile" />
+  <title>JAMILE · Atelier de Origami 3D y Porcelana — Para mi hermanita Mile</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
@@ -30,7 +30,7 @@
   <script src="./js/data.js" defer></script>
   <script src="./js/storage.js" defer></script>
   <script src="./js/audio.js" defer></script>
-  <script src="./js/origami.js" defer></script>
+  <script src="./js/origami3d.js" defer></script>
   <script src="./js/card-export.js" defer></script>
   <script src="./js/app.js" defer></script>
 </head>
@@ -39,7 +39,7 @@
 
   <canvas id="porcelainCanvas" aria-hidden="true"></canvas>
 
-  <!-- Portada / Sobre de Origami Sellado -->
+  <!-- Portada Atelier con Sello de Lacre -->
   <div id="openingOverlay" class="opening-overlay" role="dialog" aria-modal="true" aria-labelledby="openingTitle">
     <div class="opening-envelope">
       <div class="envelope-stitch" aria-hidden="true"></div>
@@ -48,16 +48,16 @@
           <span class="wax-seal-letter">M</span>
         </div>
       </div>
-      <p class="eyebrow opening-eyebrow">Un detalle de porcelana y papel · 2026</p>
+      <p class="eyebrow opening-eyebrow">Atelier de Porcelana &amp; Origami 3D · 2026</p>
       <h1 id="openingTitle" class="opening-title">JAMILE</h1>
       <p class="opening-subtitle">Mi hermanita Mile · Fuerza Callada, Manos de Oro</p>
       <p class="opening-desc">
-        Un origami de porcelana e hilo dorado que se desdobla en cinco pliegues para decirte cuánto te quiero, agradecerte por cuidar de papá y de todos nosotros, y recordarte que tienes futuro de sobra.
+        Un espacio hecho solo para ti: origami que se pliega en 3D, tu horizonte personalizado 2027, tu vitrina de costura y logros, y mensajes para compartir con quien quieras.
       </p>
       <div class="opening-actions">
         <button id="btnOpenGift" class="btn btn-primary btn-lg" type="button">
           <span class="btn-diamond" aria-hidden="true"></span>
-          <span>Desdoblar mi regalo</span>
+          <span>Abrir mi Atelier</span>
           <span class="btn-diamond" aria-hidden="true"></span>
         </button>
         <button id="btnOpenSilent" class="btn btn-ghost" type="button">
@@ -68,13 +68,16 @@
     </div>
   </div>
 
-  <!-- Barra superior -->
+  <!-- Cinta métrica de costura decorativa superior -->
+  <div class="couture-ruler" aria-hidden="true"></div>
+
+  <!-- Barra Editorial Superior -->
   <header class="topbar" id="topbar">
     <button id="btnReopenCover" class="brand" type="button" title="Volver a la portada">
       <span class="brand-mark" aria-hidden="true">M</span>
       <span class="brand-text">
-        <strong>Jamile</strong>
-        <small>Porcelana &amp; Oro</small>
+        <strong>Atelier Mile</strong>
+        <small>Origami 3D &amp; Costura</small>
       </span>
     </button>
 
@@ -83,10 +86,10 @@
         <span class="chip-icon" aria-hidden="true">♪</span>
         <span class="chip-label" id="audioQuickLabel">Música</span>
       </button>
-      <button id="btnAudioDrawer" class="chip-btn" type="button" aria-expanded="false" aria-controls="audioDrawer" aria-label="Abrir ajustes de música y canciones extra">
+      <button id="btnAudioDrawer" class="chip-btn" type="button" aria-expanded="false" aria-controls="audioDrawer">
         <span class="chip-label">Sonidos</span>
       </button>
-      <button id="btnContrastToggle" class="chip-btn" type="button" aria-pressed="false" aria-label="Activar letra clara de alto contraste">
+      <button id="btnContrastToggle" class="chip-btn" type="button" aria-pressed="false">
         <span class="chip-label">Letra Clara</span>
       </button>
       <button id="btnOpenLetter" class="chip-btn chip-btn-accent" type="button" aria-haspopup="dialog">
@@ -104,9 +107,9 @@
       <div class="drawer-head">
         <div>
           <p class="eyebrow">Cajita de música y pistas</p>
-          <h2 class="drawer-title">Sonidos para acompañarte</h2>
+          <h2 class="drawer-title">Sonidos para tu taller</h2>
         </div>
-        <button id="btnCloseAudioDrawer" class="btn btn-ghost btn-sm" type="button" aria-label="Cerrar panel de sonidos">Cerrar</button>
+        <button id="btnCloseAudioDrawer" class="btn btn-ghost btn-sm" type="button">Cerrar</button>
       </div>
 
       <div class="soundscape-grid" id="soundscapeGrid" role="group" aria-label="Ambientes musicales"></div>
@@ -126,7 +129,7 @@
         <div class="extra-head">
           <div>
             <h3>Música extra</h3>
-            <p class="muted-sm">Guarda canciones MP3, M4A o WAV aquí en tu teléfono (o en <code>assets/musica/</code>).</p>
+            <p class="muted-sm">Sube tus canciones MP3, M4A o WAV (máx. 25 MB).</p>
           </div>
           <label class="btn btn-outline btn-sm file-btn" for="trackFileInput">
             + Agregar canción
@@ -150,56 +153,74 @@
     </div>
   </section>
 
-  <!-- Navegación principal -->
-  <nav class="main-nav" aria-label="Secciones del regalo">
-    <button class="nav-tab is-active" type="button" data-view="historia" aria-current="page">
-      <span>Historia</span>
-    </button>
-    <button class="nav-tab" type="button" data-view="refugio">
-      <span>Refugio</span>
-    </button>
-    <button class="nav-tab" type="button" data-view="recuerdo">
-      <span>Recuerdo</span>
-    </button>
+  <!-- Navegación Editorial de 4 Salas -->
+  <nav class="main-nav" aria-label="Salas del Atelier">
+    <button class="nav-tab is-active" type="button" data-view="origami" aria-current="page">Origami 3D</button>
+    <button class="nav-tab" type="button" data-view="2027">2027</button>
+    <button class="nav-tab" type="button" data-view="atelier">Atelier</button>
+    <button class="nav-tab" type="button" data-view="mensajes">Mensajes</button>
   </nav>
 
   <main id="mainContent" class="main-content">
-    <!-- VISTA 1: HISTORIA EN 5 PLIEGUES -->
-    <section id="view-historia" class="view is-active" aria-label="Historia en cinco pliegues">
-      <div class="historia-layout">
+    <!-- SALA 1: ORIGAMI 3D Y GUÍA DE PLEGADO -->
+    <section id="view-origami" class="view is-active" aria-label="Origami 3D interactivo y pliegues">
+      <div class="atelier-hero-grid">
         <div class="stage-column">
-          <div id="origamiStage" class="origami-stage" role="group" tabindex="0" aria-label="Escultura interactiva de origami en porcelana e hilo dorado. Pulsa Enter o toca para destellos dorados.">
-            <div class="stage-corner-stitch" aria-hidden="true"></div>
+          <div class="porcelain-card stage-card">
             <div class="stage-badge-row">
               <span id="activeFigureBadge" class="pill-badge">Grulla de Porcelana</span>
-              <span id="stageFoldBadge" class="pill-badge pill-badge-gold">Pliegue 1 de 5</span>
+              <span id="stageFoldBadge" class="pill-badge pill-badge-gold">Pliegue 1 de 5 · 20%</span>
             </div>
-            <div id="origamiSvgHost" class="origami-svg-host" data-figure="grulla" data-fold="1"></div>
-            <div class="stage-footer-row">
-              <span id="activeFigureNote" class="stage-caption">Fuerza serena · Alas que cuidan en silencio</span>
-              <span class="touch-pill">Toca el papel para destellos de oro</span>
+
+            <div class="canvas3d-wrap">
+              <canvas id="origami3dCanvas" tabindex="0" aria-label="Figura de origami 3D interactiva. Arrastra o usa flechas del teclado para girar."></canvas>
+            </div>
+
+            <div class="stage-legend-row">
+              <span class="legend-item"><i class="line-valley" aria-hidden="true"></i> Pliegue Valle</span>
+              <span class="legend-item"><i class="line-mountain" aria-hidden="true"></i> Pliegue Montaña</span>
+              <span class="touch-pill">Arrastra para girar 360°</span>
+            </div>
+
+            <div class="stage-controls">
+              <button id="btnSpinToggle" class="btn btn-outline btn-sm" type="button" aria-pressed="true">Girar 3D: On</button>
+              <button id="btnAnimateFolds" class="btn btn-primary btn-sm" type="button">Animar plegado 1→5</button>
+              <button id="btnReset3d" class="btn btn-ghost btn-sm" type="button">Reiniciar vista</button>
             </div>
           </div>
 
-          <div class="figure-panel" aria-label="Elegir figura de origami">
+          <div class="figure-panel" aria-label="Elegir figura de origami 3D">
             <div class="panel-mini-head">
-              <span class="eyebrow">Tres figuras de papel</span>
-              <span class="muted-xs">Cambia la escultura y tu postal</span>
+              <span class="eyebrow">Tres figuras 3D de papel</span>
+              <span class="muted-xs">Cambia la escultura, guía y postal</span>
             </div>
-            <div id="figureGrid" class="figure-grid" role="group" aria-label="Figuras de origami"></div>
+            <div id="figureGrid" class="figure-grid" role="group" aria-label="Figuras 3D"></div>
           </div>
         </div>
 
         <div class="story-column">
-          <article id="foldCard" class="porcelain-card fold-card">
+          <article class="porcelain-card fold-card">
             <div class="fold-card-top">
               <span id="foldStepLabel" class="eyebrow">Pliegue 1 de 5</span>
               <div id="foldDots" class="fold-dots" role="tablist" aria-label="Ir a un pliegue"></div>
             </div>
             <h2 id="foldTitle" class="fold-title">Silencio que sostiene</h2>
-            <p id="foldSubtitle" class="fold-subtitle">Para quien nunca hace ruido al cuidar a los suyos</p>
+            <p id="foldSubtitle" class="fold-subtitle">La base firme que da equilibrio a toda la familia</p>
             <div class="gold-divider" aria-hidden="true"></div>
-            <p id="foldBody" class="fold-body"></p>
+            <p id="foldBody" class="fold-body drop-cap"></p>
+
+            <!-- Guía de plegado específica por figura -->
+            <div class="fold-guide-box">
+              <div class="fold-guide-head">
+                <span class="eyebrow">Guía de doblez en papel</span>
+                <span id="foldTypeBadge" class="pill-badge pill-badge-gold">Valle</span>
+              </div>
+              <p id="foldGuideText" class="fold-guide-text"></p>
+              <div class="progress-rail" aria-hidden="true">
+                <div id="foldProgressBar" class="progress-fill"></div>
+              </div>
+            </div>
+
             <p id="foldDetail" class="fold-detail"></p>
 
             <div class="fold-actions">
@@ -214,112 +235,228 @@
           </article>
 
           <div class="porcelain-card mini-dedication">
-            <p class="eyebrow">Nota de tu hermano</p>
+            <p class="eyebrow">De tu hermano Raed</p>
             <p class="mini-dedication-text">
-              “Te quiero mucho, hermanita Mile. Gracias de corazón por cuidar de papá y por estar siempre para mí y mis tres hijos. Como tu hermano, aquí estoy siempre para lo que sea.”
+              “Te quiero mucho, hermanita Mile. Gracias por cuidar de papá y por estar siempre para mí y mis tres hijos. Como tu hermano, aquí estoy siempre para lo que sea.”
             </p>
-            <button id="btnOpenLetterCard" class="btn btn-outline btn-sm" type="button">Abrir carta completa de Raed</button>
+            <button id="btnOpenLetterCard" class="btn btn-outline btn-sm" type="button">Leer carta completa de Raed</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VISTA 2: REFUGIO Y COSTURERO DE MILE -->
-    <section id="view-refugio" class="view" aria-label="Refugio y libreta personal" hidden>
-      <div class="refugio-grid">
+    <!-- SALA 2: HORIZONTE Y PREDICCIÓN 2027 -->
+    <section id="view-2027" class="view" aria-label="Predicción 2027 por fecha de nacimiento" hidden>
+      <article class="porcelain-card forecast-intro">
+        <div class="card-head-row">
+          <div>
+            <p class="eyebrow">Lectura personalizada sin internet</p>
+            <h2 class="section-title">Tu Horizonte 2027</h2>
+          </div>
+          <span class="pill-badge pill-badge-gold">Año 2027</span>
+        </div>
+        <p class="muted-sm">
+          Escribe tu fecha de nacimiento para descubrir tu signo, tu número de Año Personal 2027, tus cuatro pilares y el mensaje guía para este nuevo capítulo.
+        </p>
+
+        <form id="birthForm" class="birth-form" novalidate>
+          <label class="field-group" for="birthDay">
+            <span>Día</span>
+            <input id="birthDay" type="number" min="1" max="31" step="1" placeholder="15" required />
+          </label>
+          <label class="field-group field-grow" for="birthMonth">
+            <span>Mes</span>
+            <select id="birthMonth" required>
+              <option value="">Elige tu mes</option>
+              <option value="1">Enero</option>
+              <option value="2">Febrero</option>
+              <option value="3">Marzo</option>
+              <option value="4">Abril</option>
+              <option value="5">Mayo</option>
+              <option value="6">Junio</option>
+              <option value="7">Julio</option>
+              <option value="8">Agosto</option>
+              <option value="9">Septiembre</option>
+              <option value="10">Octubre</option>
+              <option value="11">Noviembre</option>
+              <option value="12">Diciembre</option>
+            </select>
+          </label>
+          <label class="field-group" for="birthYear">
+            <span>Año (opcional)</span>
+            <input id="birthYear" type="number" min="1920" max="2026" step="1" placeholder="1973" />
+          </label>
+          <div class="birth-submit-wrap">
+            <button id="btnReveal2027" class="btn btn-primary" type="submit">Revelar mi 2027</button>
+          </div>
+        </form>
+      </article>
+
+      <div id="forecastResult" class="forecast-result" hidden>
+        <article class="porcelain-card forecast-banner">
+          <div class="forecast-badges">
+            <span id="fZodiacBadge" class="pill-badge">Libra · Aire</span>
+            <span id="fYearNumBadge" class="pill-badge pill-badge-gold">Año Personal 7</span>
+            <span id="fColorBadge" class="pill-badge">Color: Crema Washi</span>
+          </div>
+          <h3 id="fTitle" class="forecast-title">Año de Sabiduría y Maestría</h3>
+          <p id="fMotto" class="forecast-motto"></p>
+          <p id="fZodiacNote" class="muted-sm"></p>
+
+          <div class="pillars-grid" id="fPillarsGrid"></div>
+
+          <h4 class="subhead-serif">Estaciones de tu 2027</h4>
+          <div class="seasons-grid" id="fSeasonsGrid"></div>
+
+          <div class="inline-actions forecast-actions">
+            <button id="btnApply2027Figure" class="btn btn-outline btn-sm" type="button">Ver figura guía en 3D</button>
+            <button id="btnShare2027Wa" class="btn btn-primary btn-sm" type="button">Compartir mi 2027 en WhatsApp</button>
+            <button id="btnUse2027OnCard" class="btn btn-ghost btn-sm" type="button">Usar lema en postal</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SALA 3: ATELIER — VITRINA DE LOGROS Y HERRAMIENTAS DE COSTURA -->
+    <section id="view-atelier" class="view" aria-label="Vitrina de logros y herramientas de costura" hidden>
+      <div class="atelier-stats-row">
+        <div class="stat-pill-card">
+          <strong id="statDoneCount">0</strong>
+          <span>Logros terminados</span>
+        </div>
+        <div class="stat-pill-card">
+          <strong id="statProgCount">0</strong>
+          <span>En progreso</span>
+        </div>
+        <div class="stat-pill-card stat-pill-accent">
+          <strong id="statTotalCount">0</strong>
+          <span>Total en tu vitrina</span>
+        </div>
+      </div>
+
+      <div class="atelier-tools-grid">
+        <article class="porcelain-card tool-card">
+          <p class="eyebrow">Costura a la medida</p>
+          <h2 class="section-title">Conversor cm ↔ pulgadas</h2>
+          <div class="converter-row">
+            <label class="field-group field-grow" for="convCm">
+              <span>Centímetros (cm)</span>
+              <input id="convCm" type="number" step="0.1" placeholder="Ej: 100" />
+            </label>
+            <span class="conv-sep" aria-hidden="true">⇄</span>
+            <label class="field-group field-grow" for="convIn">
+              <span>Pulgadas (in)</span>
+              <input id="convIn" type="number" step="0.01" placeholder="Ej: 39.37" />
+            </label>
+          </div>
+          <p class="muted-xs">Cálculo exacto instantáneo (1 pulgada = 2.54 cm).</p>
+        </article>
+
+        <article class="porcelain-card tool-card">
+          <p class="eyebrow">Ficha rápida de taller</p>
+          <h2 class="section-title">Medidas de prenda</h2>
+          <form id="measureForm" class="measure-form" novalidate>
+            <div class="measure-row">
+              <input id="mClient" type="text" maxlength="60" placeholder="Prenda o persona (ej: Vestido azul)" aria-label="Prenda o persona" />
+              <input id="mFabric" type="text" maxlength="40" placeholder="Tela (ej: Lino)" aria-label="Tela" />
+            </div>
+            <div class="measure-nums">
+              <input id="mBusto" type="text" maxlength="16" placeholder="Busto" aria-label="Busto" />
+              <input id="mCintura" type="text" maxlength="16" placeholder="Cintura" aria-label="Cintura" />
+              <input id="mCadera" type="text" maxlength="16" placeholder="Cadera" aria-label="Cadera" />
+              <input id="mLargo" type="text" maxlength="16" placeholder="Largo" aria-label="Largo" />
+            </div>
+            <button id="btnSaveMeasures" class="btn btn-outline btn-sm" type="submit">Guardar ficha en mi Vitrina</button>
+          </form>
+        </article>
+      </div>
+
+      <article class="porcelain-card vitrina-card">
+        <div class="card-head-row">
+          <div>
+            <p class="eyebrow">Tus obras, recetas y metas</p>
+            <h2 class="section-title">Vitrina de Logros y Creaciones</h2>
+          </div>
+        </div>
+
+        <form id="achievementForm" class="achievement-form" novalidate>
+          <div class="note-form-row">
+            <label class="field-group" for="achCategory">
+              <span>Categoría</span>
+              <select id="achCategory">
+                <option value="costura">Alta Costura</option>
+                <option value="cocina">Cocina y Sazón</option>
+                <option value="origami">Origami y Porcelana</option>
+                <option value="meta">Meta 2027</option>
+              </select>
+            </label>
+            <label class="field-group" for="achStatus">
+              <span>Estado</span>
+              <select id="achStatus">
+                <option value="en_progreso">En progreso</option>
+                <option value="terminado">Terminado</option>
+              </select>
+            </label>
+            <label class="field-group field-grow" for="achTitle">
+              <span>Nombre del logro o creación</span>
+              <input id="achTitle" type="text" maxlength="80" placeholder="Ej: Blusa lino terracota, grulla 3D..." autocomplete="off" />
+            </label>
+          </div>
+          <label class="field-group" for="achDetail">
+            <span>Notas, detalles o medidas</span>
+            <textarea id="achDetail" rows="2" maxlength="500" placeholder="Anota cómo quedó, qué tela usaste o tu paso siguiente..."></textarea>
+          </label>
+          <div class="ach-form-footer">
+            <label class="btn btn-ghost btn-sm file-btn" for="achPhotoInput">
+              + Foto opcional
+              <input id="achPhotoInput" type="file" accept="image/*" hidden />
+            </label>
+            <span id="achPhotoName" class="muted-xs"></span>
+            <button id="btnAddAchievement" class="btn btn-primary btn-sm" type="submit">Agregar a mi vitrina</button>
+          </div>
+        </form>
+
+        <div id="achFilterPills" class="pill-group" role="group" aria-label="Filtrar logros"></div>
+        <div id="achievementsList" class="achievements-list" role="list" aria-label="Logros guardados"></div>
+      </article>
+    </section>
+
+    <!-- SALA 4: MENSAJES WHATSAPP, POSTAL Y ÁLBUM -->
+    <section id="view-mensajes" class="view" aria-label="Mensajes para WhatsApp y postal recuerdo" hidden>
+      <div class="mensajes-grid">
         <article class="porcelain-card quote-card">
           <div class="card-head-row">
             <div>
-              <p class="eyebrow">Mensaje para tu día</p>
-              <h2 class="section-title">Palabras con calma</h2>
+              <p class="eyebrow" id="momentGreetingEyebrow">Para acompañar el día</p>
+              <h2 class="section-title">Mensajes para compartir</h2>
             </div>
-            <span id="dailyQuoteTag" class="pill-badge pill-badge-gold">Fuerza Serena</span>
+            <span id="dailyQuoteTag" class="pill-badge pill-badge-gold">Momento del día</span>
           </div>
 
-          <div id="quoteCategoryPills" class="pill-group" role="group" aria-label="Categorías de mensajes"></div>
+          <div id="quoteCategoryPills" class="pill-group" role="group" aria-label="Tema de mensajes"></div>
 
           <blockquote id="dailyQuoteText" class="daily-quote-text"></blockquote>
           <p id="dailyQuoteAuthor" class="daily-quote-author"></p>
 
           <div class="inline-actions">
-            <button id="btnNewQuote" class="btn btn-primary btn-sm" type="button">Nuevo mensaje</button>
-            <button id="btnSpeakQuote" class="btn btn-outline btn-sm" type="button">Escuchar</button>
+            <button id="btnNewQuote" class="btn btn-primary btn-sm" type="button">Siguiente mensaje</button>
+            <button id="btnShareQuoteWa" class="btn btn-outline btn-sm" type="button">Compartir en WhatsApp</button>
+            <button id="btnCopyQuote" class="btn btn-ghost btn-sm" type="button">Copiar</button>
+            <button id="btnSpeakQuote" class="btn btn-ghost btn-sm" type="button">Escuchar</button>
             <button id="btnUseQuoteOnCard" class="btn btn-ghost btn-sm" type="button">Usar en postal</button>
           </div>
-        </article>
 
-        <article class="porcelain-card breath-card">
-          <p class="eyebrow">Pausa Kintsugi · 4–4–6</p>
-          <h2 class="section-title">Respira un minuto</h2>
-          <p class="muted-sm">Cuando el cuerpo o la mente se cansen, sigue el loto de papel: inhala suave, sostén y suelta despacio.</p>
-          <div class="breath-stage">
-            <svg id="breathLotus" class="breath-lotus" viewBox="0 0 180 180" aria-hidden="true">
-              <circle cx="90" cy="90" r="76" fill="none" stroke="rgba(198,146,58,0.28)" stroke-width="1.2" stroke-dasharray="4 4"></circle>
-              <g id="breathPetals" transform="translate(90 90)">
-                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(184,80,56,0.24)" stroke="#B85038" stroke-width="1.2"></polygon>
-                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(198,146,58,0.22)" stroke="#C6923A" stroke-width="1.2" transform="rotate(45)"></polygon>
-                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(184,80,56,0.20)" stroke="#B85038" stroke-width="1.2" transform="rotate(90)"></polygon>
-                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(109,123,94,0.22)" stroke="#6D7B5E" stroke-width="1.2" transform="rotate(135)"></polygon>
-                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(184,80,56,0.24)" stroke="#B85038" stroke-width="1.2" transform="rotate(180)"></polygon>
-                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(198,146,58,0.22)" stroke="#C6923A" stroke-width="1.2" transform="rotate(225)"></polygon>
-                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(184,80,56,0.20)" stroke="#B85038" stroke-width="1.2" transform="rotate(270)"></polygon>
-                <polygon points="0,-62 18,-18 0,6 -18,-18" fill="rgba(109,123,94,0.22)" stroke="#6D7B5E" stroke-width="1.2" transform="rotate(315)"></polygon>
-                <circle cx="0" cy="0" r="10" fill="#FBF6EE" stroke="#C6923A" stroke-width="1.8"></circle>
-              </g>
-            </svg>
-            <div class="breath-readout">
-              <strong id="breathPhase">Lista para pausar</strong>
-              <span id="breathCount" class="breath-count">4 · 4 · 6</span>
+          <form id="customQuoteForm" class="custom-quote-form" novalidate>
+            <p class="eyebrow">Guarda tus propios mensajes</p>
+            <div class="custom-quote-row">
+              <input id="customQuoteInput" type="text" maxlength="220" placeholder="Escribe una frase linda que quieras guardar o enviar..." autocomplete="off" />
+              <button id="btnAddCustomQuote" class="btn btn-outline btn-sm" type="submit">Guardar</button>
             </div>
-          </div>
-          <button id="btnBreathToggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">Iniciar pausa</button>
+          </form>
         </article>
-      </div>
 
-      <article id="notesSection" class="porcelain-card notes-card">
-        <div class="card-head-row">
-          <div>
-            <p class="eyebrow">Se guarda solo en tu teléfono</p>
-            <h2 class="section-title">Mi Costurero y Libreta</h2>
-          </div>
-          <span id="notesCountBadge" class="pill-badge">0 notas</span>
-        </div>
-        <p class="muted-sm">Anota medidas de costura, ingredientes de una receta, ideas de uñas o cualquier apunte que no quieras perder.</p>
-
-        <form id="noteForm" class="note-form" novalidate>
-          <div class="note-form-row">
-            <label class="field-group" for="noteCategory">
-              <span>Etiqueta</span>
-              <select id="noteCategory">
-                <option value="costura">Costura / Medidas</option>
-                <option value="recetas">Recetas</option>
-                <option value="notas">Notas</option>
-              </select>
-            </label>
-            <label class="field-group field-grow" for="noteTitle">
-              <span>Título corto</span>
-              <input id="noteTitle" type="text" maxlength="80" placeholder="Ej: Vestido azul — cintura 74 cm" autocomplete="off" />
-            </label>
-          </div>
-          <label class="field-group" for="noteBody">
-            <span>Detalle</span>
-            <textarea id="noteBody" rows="2" maxlength="600" placeholder="Escribe medidas, pasos, colores o notas..." ></textarea>
-          </label>
-          <div class="note-form-actions">
-            <button id="btnAddNote" class="btn btn-primary btn-sm" type="submit">Guardar apunte</button>
-          </div>
-        </form>
-
-        <div id="noteFilterPills" class="pill-group" role="group" aria-label="Filtrar apuntes"></div>
-        <div id="notesList" class="notes-list" role="list" aria-label="Apuntes guardados"></div>
-      </article>
-    </section>
-
-    <!-- VISTA 3: RECUERDO, POSTAL Y ÁLBUM -->
-    <section id="view-recuerdo" class="view" aria-label="Postal recuerdo y álbum" hidden>
-      <div class="recuerdo-grid">
         <article class="porcelain-card postal-card">
-          <p class="eyebrow">Lista para WhatsApp o guardar</p>
+          <p class="eyebrow">Lista para estados o enviar</p>
           <h2 class="section-title">Postal de Porcelana y Oro</h2>
 
           <div class="postal-controls">
@@ -345,44 +482,42 @@
           </div>
 
           <div class="card-preview-shell">
-            <canvas id="cardPreviewCanvas" width="1080" height="1920" aria-label="Vista previa de postal de porcelana y oro"></canvas>
+            <canvas id="cardPreviewCanvas" width="1080" height="1920" aria-label="Vista previa de postal"></canvas>
           </div>
 
           <div class="inline-actions">
             <button id="btnDownloadCard" class="btn btn-primary btn-sm" type="button">Descargar PNG</button>
             <button id="btnShareCard" class="btn btn-outline btn-sm" type="button">Compartir</button>
-            <button id="btnCycleCardQuote" class="btn btn-ghost btn-sm" type="button">Cambiar frase</button>
           </div>
         </article>
+      </div>
 
-        <div class="recuerdo-side">
-          <article class="porcelain-card photo-card">
-            <div class="card-head-row">
-              <div>
-                <p class="eyebrow">Opcional · Tu espacio</p>
-                <h2 class="section-title">Fotos de recuerdo</h2>
-              </div>
-              <label class="btn btn-outline btn-sm file-btn" for="photoFileInput">
-                + Agregar foto
-                <input id="photoFileInput" type="file" accept="image/*" hidden />
-              </label>
+      <div class="mensajes-bottom-grid">
+        <article class="porcelain-card photo-card">
+          <div class="card-head-row">
+            <div>
+              <p class="eyebrow">Opcional · Álbum local</p>
+              <h2 class="section-title">Fotos de recuerdo</h2>
             </div>
-            <p class="muted-sm">Las fotos que subas se guardan solo en tu teléfono y aparecen en el medallón de tu postal.</p>
-            <div id="photoGallery" class="photo-gallery" role="list" aria-label="Galería de fotos"></div>
-          </article>
+            <label class="btn btn-outline btn-sm file-btn" for="photoFileInput">
+              + Agregar foto
+              <input id="photoFileInput" type="file" accept="image/*" hidden />
+            </label>
+          </div>
+          <div id="photoGallery" class="photo-gallery" role="list" aria-label="Galería de fotos"></div>
+        </article>
 
-          <article class="porcelain-card info-card">
-            <p class="eyebrow">Guarda este regalo</p>
-            <h2 class="section-title">Carta y acceso sin internet</h2>
-            <p class="muted-sm">
-              Puedes abrir la carta completa de Raed cuando quieras, o instalar este rincón en la pantalla de inicio de tu teléfono para usarlo incluso sin datos.
-            </p>
-            <div class="inline-actions">
-              <button id="btnOpenLetterRecuerdo" class="btn btn-primary btn-sm" type="button">Leer carta de Raed</button>
-              <button id="btnInstallCard" class="btn btn-outline btn-sm" type="button">Cómo instalar</button>
-            </div>
-          </article>
-        </div>
+        <article class="porcelain-card info-card">
+          <p class="eyebrow">Guarda este atelier</p>
+          <h2 class="section-title">Carta y acceso sin internet</h2>
+          <p class="muted-sm">
+            Lee la carta completa de Raed cuando quieras o instala este atelier en tu pantalla de inicio para abrirlo incluso sin datos.
+          </p>
+          <div class="inline-actions">
+            <button id="btnOpenLetterRecuerdo" class="btn btn-primary btn-sm" type="button">Leer carta de Raed</button>
+            <button id="btnInstallCard" class="btn btn-outline btn-sm" type="button">Cómo instalar</button>
+          </div>
+        </article>
       </div>
     </section>
   </main>
@@ -396,7 +531,7 @@
           <p class="eyebrow">Carta de tu hermano</p>
           <h2 id="letterModalTitle" class="letter-title">Para Jamile (mi hermanita Mile)</h2>
         </div>
-        <button id="btnCloseLetter" class="btn btn-ghost btn-sm" type="button" aria-label="Cerrar carta">Cerrar</button>
+        <button id="btnCloseLetter" class="btn btn-ghost btn-sm" type="button">Cerrar</button>
       </div>
       <div id="letterBodyHost" class="letter-body"></div>
       <p id="letterSignature" class="letter-signature"></p>

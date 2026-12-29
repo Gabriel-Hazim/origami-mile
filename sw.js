@@ -1,6 +1,6 @@
-/* Service Worker — JAMILE · Origami de Porcelana y Oro */
-const BASE_VERSION = 'v1.0.0';
-const APP_HASH = '54559de604';
+/* Service Worker — JAMILE · Atelier de Origami 3D y Porcelana */
+const BASE_VERSION = 'v2.0.0';
+const APP_HASH = '9a6a606e5b';
 const MEDIA_HASH = 'e3b0c44298';
 const CACHE_NAME = `origami-mile-${BASE_VERSION}-${APP_HASH}-${MEDIA_HASH}`;
 
@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   './js/data.js',
   './js/storage.js',
   './js/audio.js',
-  './js/origami.js',
+  './js/origami3d.js',
   './js/card-export.js',
   './js/app.js',
   './assets/icon-192.png',
@@ -24,18 +24,27 @@ const CORE_ASSETS = [
 
 const MEDIA_ASSETS = [];
 
+function buildPrecachePathSet() {
+  const set = new Set();
+  for (const item of CORE_ASSETS.concat(MEDIA_ASSETS)) {
+    try {
+      set.add(new URL(item, self.location.href).pathname);
+    } catch (_err) {}
+  }
+  return set;
+}
+const PRECACHE_PATHS = buildPrecachePathSet();
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // Strict install for core assets — never swallow missing app files
     await cache.addAll(CORE_ASSETS);
-    // Tolerant caching for optional preloaded photos/music
     for (const url of MEDIA_ASSETS) {
       try {
         const res = await fetch(url, { cache: 'no-cache' });
         if (res && res.ok) await cache.put(url, res);
       } catch (_err) {
-        // Optional media can fail without breaking offline app shell
+        // Medios opcionales no rompen el arranque offline
       }
     }
   })());
@@ -62,7 +71,6 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-  // Let browser handle HTTP Range requests directly (MP3/M4A seeking)
   if (req.headers.get('range')) return;
 
   const reqUrl = new URL(req.url);
@@ -71,6 +79,25 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(req, { ignoreSearch: true });
+    const isPrecached = PRECACHE_PATHS.has(reqUrl.pathname);
+
+    // Assets precacheados: cache-first estricto sin sobreescribir el caché viejo (evita version skew)
+    if (isPrecached) {
+      if (cached) return cached;
+      try {
+        const netRes = await fetch(req);
+        if (netRes && netRes.ok && netRes.status === 200) return netRes;
+      } catch (_err) {}
+      if (req.mode === 'navigate') {
+        const shell = await cache.match('./index.html', { ignoreSearch: true });
+        if (shell) return shell;
+      }
+      return new Response('Sin conexión disponible en este momento.', {
+        status: 503,
+        statusText: 'Offline',
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }
 
     const networkFetch = fetch(req).then((res) => {
       if (res && res.ok && res.status === 200) {
@@ -80,7 +107,6 @@ self.addEventListener('fetch', (event) => {
     }).catch(() => null);
 
     if (cached) {
-      // Stale-while-revalidate: serve immediately and refresh in background
       event.waitUntil(networkFetch);
       return cached;
     }
