@@ -1,4 +1,4 @@
-/* Motor de Audio Dual (Cajita Procedural + Pistas Extra + FFT + TTS Español) */
+/* Motor de Audio Dual (Armonía de Bienestar + Pistas Extra + FFT + TTS Español) */
 window.MileAudio = (function () {
   let ctx = null;
   let masterGain = null;
@@ -22,7 +22,7 @@ window.MileAudio = (function () {
   let isBreezeOn = false;
   let currentVolume = 0.68;
   let duckFactor = 1.0;
-  let soundscapeId = 'porcelana';
+  let soundscapeId = 'biocalma';
   let chordIndex = 0;
   let lastChimeMs = 0;
 
@@ -56,7 +56,6 @@ window.MileAudio = (function () {
       masterGain.gain.setTargetAtTime(target, ctx.currentTime, 0.08);
     }
     if (audioEl) {
-      // Fallback directo si createMediaElementSource no quedó conectado
       audioEl.volume = mediaSourceRouted ? 1.0 : target;
     }
   }
@@ -66,7 +65,7 @@ window.MileAudio = (function () {
     return list.find((s) => s.id === id) || list[0];
   }
 
-  function playMusicBoxNote(freq, startAt, dur, amp) {
+  function playHarmonicNote(freq, startAt, dur, amp) {
     if (!ctx || !masterGain) return;
     const osc = ctx.createOscillator();
     const harm = ctx.createOscillator();
@@ -105,11 +104,10 @@ window.MileAudio = (function () {
     const chord = sc.chords[chordIndex % sc.chords.length];
     const now = ctx.currentTime + 0.02;
     chord.forEach((f, idx) => {
-      playMusicBoxNote(f, now + idx * 0.28, 2.5, idx === 0 ? 0.14 : 0.09);
+      playHarmonicNote(f, now + idx * 0.28, 2.5, idx === 0 ? 0.14 : 0.09);
     });
-    // Nota aguda suave de cajita
     const top = chord[chord.length - 1] * 2;
-    playMusicBoxNote(top, now + 0.65, 1.8, 0.045);
+    playHarmonicNote(top, now + 0.65, 1.8, 0.045);
     chordIndex = (chordIndex + 1) % sc.chords.length;
   }
 
@@ -214,11 +212,12 @@ window.MileAudio = (function () {
     const nowMs = Date.now();
     if (nowMs - lastChimeMs < 95) return;
     lastChimeMs = nowMs;
-    if (!ctx || ctx.state !== 'running') return;
+    const c = ensureContext();
+    if (!c) return;
     if (!isSynthPlaying && !isTrackPlaying) applyGain();
-    const pent = [349.23, 392.00, 440.00, 523.25, 587.33, 659.25];
+    const pent = [392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
     const idx = Math.floor(Math.max(0, Math.min(0.999, pitchFactor || Math.random())) * pent.length);
-    playMusicBoxNote(pent[idx], ctx.currentTime + 0.01, 1.1, 0.085);
+    playHarmonicNote(pent[idx], c.currentTime + 0.01, 1.05, 0.085);
   }
 
   function ensureAudioElement() {
@@ -266,7 +265,6 @@ window.MileAudio = (function () {
       mediaSourceRouted = true;
       el.volume = 1.0;
     } catch (_err) {
-      // Mantenemos mediaSourceRouted=false para que el.volume siga operando
       mediaSourceRouted = false;
       el.volume = Math.max(0, Math.min(1, currentVolume * duckFactor));
     }
@@ -297,27 +295,21 @@ window.MileAudio = (function () {
     applyGain();
     try {
       await el.play();
-      if (myToken !== playToken) {
-        return { ok: false, cancelled: true };
-      }
+      if (myToken !== playToken) return { ok: false, cancelled: true };
       isTrackPlaying = true;
       if (typeof onTrackStateChange === 'function') {
         onTrackStateChange({ id: activeTrackId, playing: true, name: track.name });
       }
       return { ok: true };
     } catch (err) {
-      if (myToken !== playToken) {
-        return { ok: false, cancelled: true };
-      }
+      if (myToken !== playToken) return { ok: false, cancelled: true };
       return { ok: false, error: err && err.message ? err.message : 'No se pudo reproducir el audio' };
     }
   }
 
   function pauseTrack(notify) {
     playToken += 1;
-    if (audioEl && !audioEl.paused) {
-      audioEl.pause();
-    }
+    if (audioEl && !audioEl.paused) audioEl.pause();
     isTrackPlaying = false;
     if (notify !== false && typeof onTrackStateChange === 'function') {
       onTrackStateChange({ id: activeTrackId, playing: false });
@@ -385,12 +377,16 @@ window.MileAudio = (function () {
       clearInterval(synthTimer);
       synthTimer = null;
     }
+    for (const o of Array.from(activeOscs)) {
+      try { o.stop(); } catch (_err) {}
+      try { o.disconnect(); } catch (_err) {}
+      activeOscs.delete(o);
+    }
     if (breezeStopTimer || !isBreezeOn) {
       cleanupBreezeNodes();
     }
-    if (audioEl && !audioEl.paused) {
-      audioEl.pause();
-    }
+    if (audioEl && !audioEl.paused) audioEl.pause();
+    if (window.MileSpeech) window.MileSpeech.stop();
     if (ctx && ctx.state === 'running') {
       ctx.suspend().catch(() => {});
     }

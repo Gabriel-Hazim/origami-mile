@@ -1,8 +1,10 @@
-/* Service Worker — JAMILE · Atelier de Origami 3D y Porcelana */
-const BASE_VERSION = 'v2.0.0';
-const APP_HASH = '9a6a606e5b';
+/* Service Worker — JAMILE NOVA · Salud, IA y Horizonte 2027 */
+const BASE_VERSION = 'v3.0.0';
+const APP_HASH = '9191f346a1';
 const MEDIA_HASH = 'e3b0c44298';
-const CACHE_NAME = `origami-mile-${BASE_VERSION}-${APP_HASH}-${MEDIA_HASH}`;
+const CACHE_NAME = `jamile-nova-${BASE_VERSION}-${APP_HASH}-${MEDIA_HASH}`;
+// Prefijos propios exclusivos de esta app (jamás tocar cachés de repos vecinos en el mismo origen)
+const OWN_CACHE_PREFIXES = ['jamile-nova-', 'origami-mile-'];
 
 const CORE_ASSETS = [
   './',
@@ -13,7 +15,7 @@ const CORE_ASSETS = [
   './js/data.js',
   './js/storage.js',
   './js/audio.js',
-  './js/origami3d.js',
+  './js/vitality.js',
   './js/card-export.js',
   './js/app.js',
   './assets/icon-192.png',
@@ -35,6 +37,10 @@ function buildPrecachePathSet() {
 }
 const PRECACHE_PATHS = buildPrecachePathSet();
 
+function isOwnCacheKey(key) {
+  return OWN_CACHE_PREFIXES.some((prefix) => String(key || '').startsWith(prefix));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -55,7 +61,7 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(
       keys
-        .filter((k) => k.startsWith('origami-mile-') && k !== CACHE_NAME)
+        .filter((k) => isOwnCacheKey(k) && k !== CACHE_NAME)
         .map((k) => caches.delete(k))
     );
     await self.clients.claim();
@@ -81,7 +87,7 @@ self.addEventListener('fetch', (event) => {
     const cached = await cache.match(req, { ignoreSearch: true });
     const isPrecached = PRECACHE_PATHS.has(reqUrl.pathname);
 
-    // Assets precacheados: cache-first estricto sin sobreescribir el caché viejo (evita version skew)
+    // Assets precacheados: cache-first estricto sin mutar en segundo plano (evita version skew)
     if (isPrecached) {
       if (cached) return cached;
       try {

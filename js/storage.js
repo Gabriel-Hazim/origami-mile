@@ -1,6 +1,6 @@
-/* Almacenamiento seguro — IndexedDB (fotos y canciones) + localStorage resiliente */
+/* Almacenamiento seguro — IndexedDB (fotos, proyectos y canciones) + localStorage resiliente */
 window.MileStorage = (function () {
-  const DB_NAME = 'MileOrigamiDB';
+  const DB_NAME = 'MileNovaDB';
   const DB_VERSION = 2;
   const STORE_PHOTOS = 'photos';
   const STORE_ACH_PHOTOS = 'ach_photos';
@@ -71,10 +71,25 @@ window.MileStorage = (function () {
             db.createObjectStore(STORE_TRACKS, { keyPath: 'id' });
           }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
-        req.onblocked = () => resolve(null);
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onversionchange = () => {
+            try { db.close(); } catch (_err) {}
+            dbPromise = null;
+          };
+          db.onclose = () => { dbPromise = null; };
+          resolve(db);
+        };
+        req.onerror = () => {
+          dbPromise = null;
+          resolve(null);
+        };
+        req.onblocked = () => {
+          dbPromise = null;
+          resolve(null);
+        };
       } catch (_err) {
+        dbPromise = null;
         resolve(null);
       }
     });
@@ -163,33 +178,34 @@ window.MileStorage = (function () {
   function resizeImageToDataUrl(file, maxEdge) {
     const limit = maxEdge || 720;
     return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
-      reader.onload = () => {
-        const img = new Image();
-        img.onerror = () => reject(new Error('El archivo no parece ser una imagen válida.'));
-        img.onload = () => {
-          const w = img.naturalWidth || img.width;
-          const h = img.naturalHeight || img.height;
-          if (!w || !h) {
-            reject(new Error('Imagen vacía o dañada.'));
-            return;
-          }
-          const scale = Math.min(1, limit / Math.max(w, h));
-          const tw = Math.max(1, Math.round(w * scale));
-          const th = Math.max(1, Math.round(h * scale));
-          const c = document.createElement('canvas');
-          c.width = tw;
-          c.height = th;
-          const ctx = c.getContext('2d');
-          ctx.fillStyle = '#FBF6EE';
-          ctx.fillRect(0, 0, tw, th);
-          ctx.drawImage(img, 0, 0, tw, th);
-          resolve(c.toDataURL('image/jpeg', 0.86));
-        };
-        img.src = reader.result;
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      const cleanup = () => { try { URL.revokeObjectURL(objUrl); } catch (_err) {} };
+      img.onerror = () => {
+        cleanup();
+        reject(new Error('El archivo no parece ser una imagen válida.'));
       };
-      reader.readAsDataURL(file);
+      img.onload = () => {
+        cleanup();
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) {
+          reject(new Error('Imagen vacía o dañada.'));
+          return;
+        }
+        const scale = Math.min(1, limit / Math.max(w, h));
+        const tw = Math.max(1, Math.round(w * scale));
+        const th = Math.max(1, Math.round(h * scale));
+        const c = document.createElement('canvas');
+        c.width = tw;
+        c.height = th;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#EFF8F5';
+        ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(img, 0, 0, tw, th);
+        resolve(c.toDataURL('image/jpeg', 0.86));
+      };
+      img.src = objUrl;
     });
   }
 

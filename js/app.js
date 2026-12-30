@@ -1,10 +1,11 @@
-/* Orquestador Principal v2.0 — JAMILE · Atelier de Origami 3D, Porcelana y Costura */
+/* Orquestador Principal v3.0 — JAMILE NOVA · Salud, IA, Monetización y Horóscopo 2027 */
 (function () {
-  const LS_PREFS = 'mile_prefs_v2';
-  const LS_ACH = 'mile_achievements_v2';
-  const LS_ACH_INIT = 'mile_achievements_seeded_v2';
-  const LS_BIRTH = 'mile_birthdate_v2';
-  const LS_CUSTOM_Q = 'mile_custom_quotes_v2';
+  const LS_PREFS = 'mile_nova_prefs_v3';
+  const LS_HEALTH = 'mile_nova_health_v3';
+  const LS_ACH = 'mile_nova_projects_v3';
+  const LS_ACH_INIT = 'mile_nova_projects_seeded_v3';
+  const LS_BIRTH = 'mile_nova_birth_v3';
+  const LS_CUSTOM_Q = 'mile_nova_quotes_v3';
   const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
   const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
@@ -12,71 +13,103 @@
   const Storage = window.MileStorage;
   const AudioEng = window.MileAudio;
   const Speech = window.MileSpeech;
-  const Origami3D = window.MileOrigami3D;
+  const Vitality = window.MileVitality;
   const CardExport = window.MileCardExport;
 
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   const state = {
-    view: 'origami',
-    fold: 1,
-    visitedFolds: [1],
-    figureId: 'grulla',
+    view: 'salud',
+    canvasMode: 'bio_aurora',
+    touchSound: true,
+    liveSpark: 'Tu energía hoy vale oro: toca el lienzo y suelta una nueva frase.',
+    health: { date: getTodayKey(), water: 0, waterGoal: 8, habits: {} },
+    activeRitualId: 'respiracion',
+    ritualRunning: false,
+    ritualTimer: null,
+    ritualStartMs: 0,
+    ritualElapsed: 0,
+    healthTipFilter: 'todas',
+    aiGoalId: 'vender_wa',
+    monetizeFilter: 'todas',
+    achFilter: 'todas',
+    isSavingProject: false,
+    pendingAchPhotoData: null,
+    achievements: [],
+    achPhotosMap: {},
+    todaySignId: 'capricornio',
+    birth: null,
+    forecast: null,
     quoteCat: 'momento',
     quoteIdx: 0,
     customQuoteText: null,
-    achFilter: 'todas',
-    pendingAchPhotoData: null,
+    customQuotes: [],
     cardFormat: '9x16',
-    cardFrame: 'oro',
+    cardFrame: 'esmeralda',
     includePhoto: true,
     selectedPhotoId: null,
     highContrast: false,
-    birth: null,
-    forecast: null,
-    achievements: [],
-    achPhotosMap: {},
-    customQuotes: [],
     photos: [],
     tracks: [],
     isSeekingTrack: false,
     deferredInstallPrompt: null,
     lastFocusedBeforeModal: null,
     toastTimer: null,
-    lastDeletedAch: null
+    pendingDeleteAch: null,
+    pendingDeleteTimer: null,
+    pendingWaterUndo: null
   };
 
   const els = {};
-
   function $(id) { return document.getElementById(id); }
 
   function cacheElements() {
     [
-      'porcelainCanvas', 'origami3dCanvas', 'openingOverlay', 'btnOpenGift',
-      'btnOpenSilent', 'btnReopenCover', 'btnAudioQuick', 'audioQuickLabel',
-      'btnAudioDrawer', 'btnContrastToggle', 'btnOpenLetter', 'btnInstallApp',
-      'audioDrawer', 'btnCloseAudioDrawer', 'soundscapeGrid', 'btnBreezeToggle',
-      'volumeSlider', 'btnStopAllAudio', 'trackFileInput', 'trackPlayerBar',
-      'btnTrackPlayPause', 'trackCurrentTitle', 'trackTimeLabel', 'trackSeekSlider',
-      'trackList', 'activeFigureBadge', 'stageFoldBadge', 'btnSpinToggle',
-      'btnAnimateFolds', 'btnReset3d', 'figureGrid', 'foldStepLabel', 'foldDots',
-      'foldTitle', 'foldSubtitle', 'foldBody', 'foldTypeBadge', 'foldGuideText',
-      'foldProgressBar', 'foldDetail', 'btnPrevFold', 'btnNextFold', 'btnSpeakFold',
-      'btnRestartFolds', 'btnOpenLetterCard', 'birthForm', 'birthDay', 'birthMonth',
-      'birthYear', 'btnReveal2027', 'forecastResult', 'fZodiacBadge', 'fYearNumBadge',
-      'fColorBadge', 'fTitle', 'fMotto', 'fZodiacNote', 'fPillarsGrid', 'fSeasonsGrid',
-      'btnApply2027Figure', 'btnShare2027Wa', 'btnUse2027OnCard', 'statDoneCount',
-      'statProgCount', 'statTotalCount', 'convCm', 'convIn', 'measureForm',
-      'mClient', 'mFabric', 'mBusto', 'mCintura', 'mCadera', 'mLargo',
-      'achievementForm', 'achCategory', 'achStatus', 'achTitle', 'achDetail',
-      'achPhotoInput', 'achPhotoName', 'achFilterPills', 'achievementsList',
+      'auraBgCanvas', 'vitalityCanvas', 'openingOverlay', 'btnOpenGift', 'btnOpenSilent',
+      'btnReopenCover', 'btnAudioQuick', 'audioQuickLabel', 'btnAudioDrawer', 'btnContrastToggle',
+      'btnOpenLetter', 'btnInstallApp', 'audioDrawer', 'btnCloseAudioDrawer', 'soundscapeGrid',
+      'btnBreezeToggle', 'volumeSlider', 'btnStopAllAudio', 'trackFileInput', 'trackPlayerBar',
+      'btnTrackPlayPause', 'trackCurrentTitle', 'trackTimeLabel', 'trackSeekSlider', 'trackList',
+      'vitalityGreeting', 'btnTouchSoundToggle', 'btnPulseSpark', 'liveMotivationText',
+      'btnShareLiveSpark', 'canvasModePills', 'waterPctBadge', 'waterCountNum', 'waterGoalText',
+      'waterProgressBar', 'waterProgressFill', 'waterStatusMsg', 'btnWaterMinus', 'btnWaterPlus',
+      'btnWaterReset', 'waterGoalInput', 'vitalityScoreBadge', 'healthHabitsList',
+      'habitsProgressFill', 'ritualTimerBadge', 'ritualSelector', 'ritualActiveTitle',
+      'ritualActiveStepBadge', 'ritualPhaseText', 'ritualSecondsLeft', 'ritualStepLabel', 'ritualProgressFill',
+      'btnStartStopRitual', 'btnSpeakRitual', 'healthTipFilterPills', 'healthTipsGrid',
+      'aiGoalPills', 'aiTopicInput', 'aiPromptOutput', 'btnCopyAiPrompt', 'btnShareAiPromptWa',
+      'calcMaterials', 'calcHours', 'calcRate', 'calcMargin', 'calcWeekly',
+      'calcPriceOut', 'calcProfitOut', 'calcMonthlyOut', 'btnSaveCalcProject',
+      'monetizeFilterPills', 'monetizeRoutesGrid', 'aiRadarGrid',
+      'statDoneCount', 'statProgCount', 'statTotalCount', 'achievementForm',
+      'achCategory', 'achStatus', 'achTitle', 'achDetail', 'achPhotoInput', 'achPhotoName',
+      'btnAddAchievement', 'achFilterPills', 'achievementsList', 'horoscopeDateLabel', 'todaySignBadge',
+      'zodiacPickerGrid', 'hTodayColor', 'hTodayNumber', 'hTodayHour', 'hTodayOverview',
+      'hTodayHealth', 'hTodayMoney', 'hTodayHeart', 'hTodayAffirmation',
+      'btnShareTodayHoroscope', 'btnSpeakTodayHoroscope', 'btnUseTodayOnCard',
+      'birthForm', 'birthDay', 'birthMonth', 'birthYear', 'btnReveal2027', 'forecastResult',
+      'fZodiacBadge', 'fYearNumBadge', 'fColorBadge', 'fTitle', 'fMotto', 'fZodiacNote',
+      'fPillarsGrid', 'fSeasonsGrid', 'btnShare2027Wa', 'btnUse2027OnCard',
       'momentGreetingEyebrow', 'dailyQuoteTag', 'quoteCategoryPills', 'dailyQuoteText',
-      'dailyQuoteAuthor', 'btnNewQuote', 'btnShareQuoteWa', 'btnCopyQuote',
-      'btnSpeakQuote', 'btnUseQuoteOnCard', 'customQuoteForm', 'customQuoteInput',
-      'cardFormatPills', 'cardFramePills', 'chkIncludePhoto', 'cardPreviewCanvas',
-      'btnDownloadCard', 'btnShareCard', 'photoFileInput', 'photoGallery',
-      'btnOpenLetterRecuerdo', 'btnInstallCard', 'letterModal', 'btnCloseLetter',
-      'btnCloseLetterBottom', 'btnSpeakLetter', 'letterBodyHost', 'letterSignature',
-      'toast', 'toastText', 'toastAction'
+      'dailyQuoteAuthor', 'btnNewQuote', 'btnShareQuoteWa', 'btnCopyQuote', 'btnSpeakQuote',
+      'btnUseQuoteOnCard', 'customQuoteForm', 'customQuoteInput', 'cardFormatPills',
+      'cardFramePills', 'chkIncludePhoto', 'cardPreviewCanvas', 'btnDownloadCard',
+      'btnShareCard', 'photoFileInput', 'photoGallery', 'btnOpenLetterRecuerdo', 'btnInstallCard',
+      'letterModal', 'btnCloseLetter', 'btnCloseLetterBottom', 'btnSpeakLetter',
+      'letterBodyHost', 'letterSignature', 'toast', 'toastText', 'toastAction'
     ].forEach((id) => { els[id] = $(id); });
+  }
+
+  function hideToast() {
+    if (state.toastTimer) { clearTimeout(state.toastTimer); state.toastTimer = null; }
+    if (els.toast) els.toast.hidden = true;
+    if (els.toastAction) {
+      els.toastAction.hidden = true;
+      els.toastAction.onclick = null;
+    }
   }
 
   function showToast(msg, actionLabel, actionFn, durationMs) {
@@ -95,12 +128,37 @@
     state.toastTimer = setTimeout(() => { els.toast.hidden = true; }, durationMs || 3800);
   }
 
+  async function copyTextSafe(text) {
+    const clean = String(text || '');
+    if (!clean) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(clean);
+        return true;
+      }
+    } catch (_err) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = clean;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand && document.execCommand('copy');
+      ta.remove();
+      return Boolean(ok);
+    } catch (_err) {
+      return false;
+    }
+  }
+
   function loadGoogleFontsAsync() {
     if (document.getElementById('mile-gfonts')) return;
     const link = document.createElement('link');
     link.id = 'mile-gfonts';
     link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
+    link.href = 'https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
     document.head.appendChild(link);
   }
 
@@ -130,9 +188,11 @@
   /* ---------- Persistencia ---------- */
   function savePrefs() {
     Storage.safeJsonSet(LS_PREFS, {
-      figureId: state.figureId,
+      canvasMode: state.canvasMode,
+      touchSound: state.touchSound,
       highContrast: state.highContrast,
       quoteCat: state.quoteCat,
+      todaySignId: state.todaySignId,
       selectedPhotoId: state.selectedPhotoId
     });
   }
@@ -140,12 +200,49 @@
   function loadPrefs() {
     const p = Storage.safeJsonGet(LS_PREFS, {});
     if (p && typeof p === 'object') {
-      if (Data.FIGURES.some((f) => f.id === p.figureId)) state.figureId = p.figureId;
+      if (Vitality.MODES.some((m) => m.id === p.canvasMode)) state.canvasMode = p.canvasMode;
+      if (typeof p.touchSound === 'boolean') state.touchSound = p.touchSound;
       if (typeof p.highContrast === 'boolean') state.highContrast = p.highContrast;
       if (Data.MESSAGE_CATEGORIES.some((c) => c.id === p.quoteCat)) state.quoteCat = p.quoteCat;
+      if (Data.ZODIAC_SIGNS.some((z) => z.id === p.todaySignId)) state.todaySignId = p.todaySignId;
       if (typeof p.selectedPhotoId === 'string') state.selectedPhotoId = p.selectedPhotoId;
     }
     applyContrast();
+  }
+
+  function ensureHealthToday() {
+    const today = getTodayKey();
+    if (state.health.date !== today) {
+      state.health = {
+        date: today,
+        water: 0,
+        waterGoal: Math.max(4, Math.min(16, Number(state.health.waterGoal) || 8)),
+        habits: {}
+      };
+      Storage.safeJsonSet(LS_HEALTH, state.health);
+    }
+  }
+
+  function loadHealth() {
+    const today = getTodayKey();
+    const saved = Storage.safeJsonGet(LS_HEALTH, null);
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+      const goal = Math.max(4, Math.min(16, Math.round(Number(saved.waterGoal) || 8)));
+      if (saved.date === today) {
+        state.health = {
+          date: today,
+          water: Math.max(0, Math.min(30, Math.round(Number(saved.water) || 0))),
+          waterGoal: goal,
+          habits: (saved.habits && typeof saved.habits === 'object') ? saved.habits : {}
+        };
+      } else {
+        state.health = { date: today, water: 0, waterGoal: goal, habits: {} };
+      }
+    }
+  }
+
+  function persistHealth() {
+    return Storage.safeJsonSet(LS_HEALTH, state.health);
   }
 
   function loadAchievements() {
@@ -155,7 +252,7 @@
       ? saved.filter((a) => a && typeof a.id === 'string' && typeof a.title === 'string')
       : [];
     if (!seeded && state.achievements.length === 0) {
-      state.achievements = [Object.assign({}, Data.SAMPLE_ACHIEVEMENT)];
+      state.achievements = [Object.assign({}, Data.SAMPLE_PROJECT)];
       Storage.safeJsonSet(LS_ACH_INIT, true);
       Storage.safeJsonSet(LS_ACH, state.achievements);
     }
@@ -181,8 +278,9 @@
     if (els.btnContrastToggle) els.btnContrastToggle.setAttribute('aria-pressed', String(state.highContrast));
   }
 
+  /* ---------- Navegación de 4 Hubs ---------- */
   function switchView(viewId) {
-    if (viewId !== 'origami') Origami3D.stopAnimateFolding();
+    if (viewId !== 'salud') stopRitual(false);
     state.view = viewId;
     document.querySelectorAll('.nav-tab').forEach((btn) => {
       const active = btn.dataset.view === viewId;
@@ -190,211 +288,553 @@
       if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     });
-    ['origami', '2027', 'atelier', 'mensajes'].forEach((id) => {
+    ['salud', 'ia', 'horoscopo', 'motivacion'].forEach((id) => {
       const sec = $(`view-${id}`);
       if (!sec) return;
       const active = id === viewId;
       sec.hidden = !active;
       sec.classList.toggle('is-active', active);
     });
-    if (viewId === 'origami') {
+    const hero = document.querySelector('.vitality-hero');
+    if (hero) {
+      hero.classList.toggle('is-compact', viewId !== 'salud');
       window.dispatchEvent(new Event('resize'));
-    } else if (viewId === 'mensajes') {
-      renderCardPreview();
     }
+    if (viewId === 'motivacion') renderCardPreview();
   }
 
-  function syncSpinButton(on) {
-    if (!els.btnSpinToggle) return;
-    els.btnSpinToggle.setAttribute('aria-pressed', String(Boolean(on)));
-    els.btnSpinToggle.textContent = on ? 'Girar 3D: On' : 'Girar 3D: Off';
-  }
-
-  function syncAnimButton(running) {
-    if (!els.btnAnimateFolds) return;
-    els.btnAnimateFolds.setAttribute('aria-pressed', String(Boolean(running)));
-    els.btnAnimateFolds.textContent = running ? 'Detener animación' : 'Animar plegado 1→5';
-  }
-
-  /* ---------- SALA 1: Origami 3D ---------- */
-  function renderFigureGrid() {
-    els.figureGrid.replaceChildren();
-    Data.FIGURES.forEach((fig) => {
+  /* ---------- Lienzo Vivo de Motivación al Clic ---------- */
+  function renderCanvasModePills() {
+    els.canvasModePills.replaceChildren();
+    Vitality.MODES.forEach((m) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'figure-chip' + (fig.id === state.figureId ? ' is-active' : '');
-      btn.dataset.figure = fig.id;
-      btn.setAttribute('aria-pressed', String(fig.id === state.figureId));
-      const strong = document.createElement('strong');
-      strong.textContent = fig.shortName;
-      const span = document.createElement('span');
-      span.textContent = fig.symbol;
-      btn.appendChild(strong);
-      btn.appendChild(span);
+      btn.className = 'pill-btn' + (m.id === state.canvasMode ? ' is-active' : '');
+      btn.dataset.canvasMode = m.id;
+      btn.setAttribute('aria-pressed', String(m.id === state.canvasMode));
+      btn.textContent = m.label;
+      btn.title = m.desc;
       btn.addEventListener('click', () => {
-        Origami3D.stopAnimateFolding();
-        state.figureId = fig.id;
+        state.canvasMode = m.id;
+        Vitality.setMode(m.id);
         savePrefs();
-        Origami3D.setFigure(fig.id);
-        renderFigureGrid();
-        renderFold();
-        renderCardPreview();
-        AudioEng.playTouchChime(Math.random());
+        renderCanvasModePills();
+        Vitality.triggerCenter();
       });
-      els.figureGrid.appendChild(btn);
+      els.canvasModePills.appendChild(btn);
     });
   }
 
-  function renderFold() {
-    const foldObj = Data.FOLDS.find((f) => f.id === state.fold) || Data.FOLDS[0];
-    const fig = Data.FIGURES.find((f) => f.id === state.figureId) || Data.FIGURES[0];
-    const fGuide = (foldObj.foldingSteps && foldObj.foldingSteps[fig.id]) || { type: 'Valle', pct: state.fold * 20, guide: '' };
+  function syncTouchSoundBtn() {
+    els.btnTouchSoundToggle.classList.toggle('is-active', state.touchSound);
+    els.btnTouchSoundToggle.setAttribute('aria-pressed', String(state.touchSound));
+    els.btnTouchSoundToggle.textContent = state.touchSound ? 'Chispa sonora: On' : 'Chispa sonora: Off';
+    Vitality.setTouchSound(state.touchSound);
+  }
 
-    els.foldStepLabel.textContent = foldObj.stepLabel;
-    els.stageFoldBadge.textContent = `${foldObj.stepLabel} · ${fGuide.pct}%`;
-    els.activeFigureBadge.textContent = fig.name;
-    els.foldTitle.textContent = foldObj.title;
-    els.foldSubtitle.textContent = foldObj.subtitle;
-    els.foldBody.textContent = foldObj.body;
-    els.foldTypeBadge.textContent = `Pliegue ${fGuide.type}`;
-    els.foldGuideText.textContent = fGuide.guide;
-    els.foldProgressBar.style.width = `${fGuide.pct}%`;
-    els.foldDetail.textContent = foldObj.detail;
+  /* ---------- HUB 1: SALUD & VITALIDAD ---------- */
+  function renderWater() {
+    ensureHealthToday();
+    const count = state.health.water;
+    const goal = Math.max(4, Math.min(16, state.health.waterGoal || 8));
+    const pct = Math.min(100, Math.round((count / goal) * 100));
+    els.waterCountNum.textContent = String(count);
+    els.waterGoalText.textContent = `de ${goal} vasos`;
+    els.waterPctBadge.textContent = `${pct}%`;
+    els.waterGoalInput.value = String(goal);
+    els.waterProgressFill.style.width = `${pct}%`;
+    els.waterProgressBar.setAttribute('aria-valuemax', String(goal));
+    els.waterProgressBar.setAttribute('aria-valuenow', String(count));
 
-    els.btnPrevFold.disabled = state.fold <= 1;
-    els.btnNextFold.textContent = state.fold >= Data.FOLDS.length ? 'Leer carta de Raed' : 'Siguiente pliegue';
+    if (count >= goal) {
+      els.waterStatusMsg.textContent = '¡Meta de hidratación cumplida hoy! Tu cuerpo y mente lo agradecen.';
+    } else if (count >= Math.ceil(goal / 2)) {
+      els.waterStatusMsg.textContent = '¡Vas excelente! Ya superaste la mitad de tu agua diaria.';
+    } else {
+      els.waterStatusMsg.textContent = 'Un vaso ahora despeja la mente y cuida tus articulaciones.';
+    }
+  }
 
-    els.foldDots.replaceChildren();
-    Data.FOLDS.forEach((f) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'fold-dot';
-      if (f.id === state.fold) dot.classList.add('is-active');
-      else if (state.visitedFolds.includes(f.id)) dot.classList.add('is-visited');
-      dot.setAttribute('aria-label', `Ir a ${f.stepLabel}: ${f.title}`);
-      dot.addEventListener('click', () => goToFold(f.id));
-      els.foldDots.appendChild(dot);
+  function adjustWater(delta) {
+    ensureHealthToday();
+    state.pendingWaterUndo = null;
+    const prev = state.health.water;
+    const goal = Math.max(4, Math.min(16, state.health.waterGoal || 8));
+    const next = Math.max(0, Math.min(30, prev + delta));
+    state.health.water = next;
+    if (next >= goal) {
+      state.health.habits.agua = true;
+    } else if (prev >= goal && next < goal) {
+      state.health.habits.agua = false;
+    }
+    persistHealth();
+    renderWater();
+    renderHabits();
+    if (delta > 0 && (next === goal || next === Math.ceil(goal / 2))) {
+      Vitality.triggerCenter(next >= goal ? '¡Meta de agua cumplida hoy!' : '¡Mitad de tu hidratación lograda!');
+    }
+  }
+
+  function renderHabits() {
+    ensureHealthToday();
+    els.healthHabitsList.replaceChildren();
+    let done = 0;
+    Data.HEALTH_HABITS.forEach((h) => {
+      const checked = Boolean(state.health.habits[h.id]);
+      if (checked) done += 1;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'habit-pill' + (checked ? ' is-done' : '');
+      btn.setAttribute('aria-pressed', String(checked));
+      btn.dataset.habitId = h.id;
+
+      const icon = document.createElement('span');
+      icon.className = 'habit-check';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = checked ? '✓' : '';
+
+      const txt = document.createElement('span');
+      txt.textContent = h.label;
+
+      btn.appendChild(icon);
+      btn.appendChild(txt);
+      btn.addEventListener('click', () => {
+        ensureHealthToday();
+        state.health.habits[h.id] = !state.health.habits[h.id];
+        persistHealth();
+        renderHabits();
+        if (state.health.habits[h.id]) {
+          Vitality.triggerCenter('¡Bien hecho! Un hábito sano más hoy');
+        }
+      });
+      els.healthHabitsList.appendChild(btn);
     });
-
-    Origami3D.setFigure(state.figureId);
-    Origami3D.setFold(state.fold);
+    const pct = Math.round((done / Data.HEALTH_HABITS.length) * 100);
+    els.vitalityScoreBadge.textContent = `${pct}% · ${done}/${Data.HEALTH_HABITS.length}`;
+    els.habitsProgressFill.style.width = `${pct}%`;
   }
 
-  function goToFold(step) {
-    Origami3D.stopAnimateFolding();
-    const next = Math.max(1, Math.min(Data.FOLDS.length, step));
-    state.fold = next;
-    if (!state.visitedFolds.includes(next)) state.visitedFolds.push(next);
-    renderFold();
-    AudioEng.playTouchChime((next - 1) / Data.FOLDS.length);
+  function getActiveRitual() {
+    return Data.HEALTH_RITUALS.find((r) => r.id === state.activeRitualId) || Data.HEALTH_RITUALS[0];
   }
 
-  /* ---------- SALA 2: Horizonte 2027 ---------- */
-  function validateBirthInput(rawDay, rawMonth, rawYear) {
-    if (rawDay === '' || rawDay === null || rawDay === undefined) return { ok: false, error: 'Ingresa tu día de nacimiento.' };
-    if (rawMonth === '' || rawMonth === null || rawMonth === undefined) return { ok: false, error: 'Elige tu mes de nacimiento.' };
-    const day = Number(rawDay);
-    const month = Number(rawMonth);
-    if (!Number.isInteger(day) || day < 1 || day > 31) {
-      return { ok: false, error: 'El día debe ser un número entero entre 1 y 31.' };
+  function renderRitualSelector() {
+    els.ritualSelector.replaceChildren();
+    Data.HEALTH_RITUALS.forEach((r) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ritual-chip' + (r.id === state.activeRitualId ? ' is-active' : '');
+      btn.dataset.ritualId = r.id;
+      btn.setAttribute('aria-pressed', String(r.id === state.activeRitualId));
+      const strong = document.createElement('strong');
+      strong.textContent = r.name;
+      const small = document.createElement('small');
+      small.textContent = r.shortDesc;
+      btn.appendChild(strong);
+      btn.appendChild(small);
+      btn.addEventListener('click', () => {
+        stopRitual(false);
+        state.activeRitualId = r.id;
+        renderRitualSelector();
+        renderRitualIdle();
+      });
+      els.ritualSelector.appendChild(btn);
+    });
+  }
+
+  function renderRitualIdle() {
+    const r = getActiveRitual();
+    els.ritualActiveTitle.textContent = r.name;
+    if (els.ritualActiveStepBadge) els.ritualActiveStepBadge.textContent = r.steps[0].label;
+    els.ritualPhaseText.textContent = r.steps[0].prompt;
+    els.ritualSecondsLeft.textContent = `${r.durationSec}s`;
+    els.ritualStepLabel.textContent = 'Listo';
+    els.ritualTimerBadge.textContent = `Listo · ${r.durationSec} s`;
+    els.ritualProgressFill.style.width = '0%';
+    els.btnStartStopRitual.textContent = 'Iniciar ritual';
+    els.btnStartStopRitual.setAttribute('aria-pressed', 'false');
+  }
+
+  function stopRitual(completed) {
+    state.ritualRunning = false;
+    if (state.ritualTimer) {
+      clearInterval(state.ritualTimer);
+      state.ritualTimer = null;
     }
-    if (!Number.isInteger(month) || month < 1 || month > 12) {
-      return { ok: false, error: 'El mes debe ser un número entero entre 1 y 12.' };
+    Vitality.setRitualPulse({ active: false, phase: 'idle', label: '', scale: 1.0, progress: 0 });
+    const r = getActiveRitual();
+    els.btnStartStopRitual.textContent = 'Iniciar ritual';
+    els.btnStartStopRitual.setAttribute('aria-pressed', 'false');
+    if (completed) {
+      if (els.ritualActiveStepBadge) els.ritualActiveStepBadge.textContent = 'Completado';
+      els.ritualStepLabel.textContent = '¡Listo!';
+      els.ritualSecondsLeft.textContent = '0s';
+      els.ritualTimerBadge.textContent = 'Completado';
+      els.ritualProgressFill.style.width = '100%';
+      Vitality.triggerCenter('¡Ritual completado! Tu energía se renovó');
+      showToast(`Completaste ${r.name}.`);
+    } else {
+      renderRitualIdle();
     }
-    let year = null;
-    if (rawYear !== '' && rawYear !== null && rawYear !== undefined) {
-      year = Number(rawYear);
-      if (!Number.isInteger(year) || year < 1920 || year > 2026) {
-        return { ok: false, error: 'El año (si lo escribes) debe estar entre 1920 y 2026.' };
+  }
+
+  function startRitual() {
+    stopRitual(false);
+    const r = getActiveRitual();
+    state.ritualRunning = true;
+    state.ritualStartMs = performance.now();
+    state.ritualElapsed = 0;
+    els.btnStartStopRitual.textContent = 'Detener ritual';
+    els.btnStartStopRitual.setAttribute('aria-pressed', 'true');
+
+    const tick = () => {
+      if (!state.ritualRunning) return;
+      state.ritualElapsed = Math.max(0, (performance.now() - state.ritualStartMs) / 1000);
+      const rem = Math.max(0, r.durationSec - state.ritualElapsed);
+      const progress = Math.min(1, state.ritualElapsed / r.durationSec);
+
+      let currentStep = r.steps[0];
+      let scale = 1.0;
+
+      if (r.mode === 'breath') {
+        const cycle = state.ritualElapsed % 10;
+        if (cycle < 4) {
+          currentStep = r.steps[0];
+          scale = 0.96 + (cycle / 4) * 0.28;
+        } else {
+          currentStep = r.steps[1];
+          scale = 1.24 - ((cycle - 4) / 6) * 0.28;
+        }
+      } else {
+        let acc = 0;
+        for (const st of r.steps) {
+          if (state.ritualElapsed < acc + st.sec) {
+            currentStep = st;
+            break;
+          }
+          acc += st.sec;
+          currentStep = st;
+        }
+        scale = 1.0 + Math.sin(state.ritualElapsed * 1.4) * 0.08;
       }
-    }
-    const maxDay = new Date(year !== null ? year : 2024, month, 0).getDate();
-    if (day > maxDay) {
-      return { ok: false, error: 'Ese mes no tiene tantos días; revisa la fecha.' };
-    }
-    return { ok: true, day, month, year };
-  }
 
-  function reduceTo1to9(num) {
-    const absNum = Math.abs(Number(num));
-    if (!Number.isFinite(absNum)) return 9;
-    let n = Math.trunc(absNum);
-    while (n > 9) {
-      n = String(n).split('').reduce((acc, ch) => acc + Number(ch), 0);
-    }
-    return n || 9;
-  }
+      els.ritualActiveTitle.textContent = r.name;
+      if (els.ritualActiveStepBadge) els.ritualActiveStepBadge.textContent = currentStep.label;
+      els.ritualPhaseText.textContent = currentStep.prompt;
+      els.ritualSecondsLeft.textContent = `${Math.ceil(rem)}s`;
+      els.ritualStepLabel.textContent = currentStep.shortLabel || 'Activo';
+      els.ritualTimerBadge.textContent = `En curso · ${Math.ceil(rem)} s`;
+      els.ritualProgressFill.style.width = `${Math.round(progress * 100)}%`;
+      Vitality.setRitualPulse({ active: true, phase: currentStep.phase, label: currentStep.shortLabel || currentStep.label, scale, progress });
 
-  function getZodiac(day, month) {
-    const zList = Data.PREDICTION_2027.zodiac;
-    for (const z of zList) {
-      const [sm, sd] = z.start;
-      const [em, ed] = z.end;
-      if (sm <= em) {
-        if ((month === sm && day >= sd) || (month === em && day <= ed)) return z;
-      } else if ((month === sm && day >= sd) || (month === em && day <= ed)) {
-        return z;
+      if (rem <= 0) {
+        stopRitual(true);
       }
-    }
-    return zList[0];
+    };
+    tick();
+    state.ritualTimer = setInterval(tick, 250);
   }
 
-  function compute2027Forecast(day, month, year) {
-    const zodiac = getZodiac(day, month);
-    const personalNum = reduceTo1to9(day + month + 2 + 0 + 2 + 7);
-    const profile = Data.PREDICTION_2027.years[personalNum] || Data.PREDICTION_2027.years[1];
-    return { day, month, year: year || null, zodiac, personalNum, profile };
+  function renderHealthTipFilters() {
+    els.healthTipFilterPills.replaceChildren();
+    Data.HEALTH_TIP_CATEGORIES.forEach((c) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (c.id === state.healthTipFilter ? ' is-active' : '');
+      btn.setAttribute('aria-pressed', String(c.id === state.healthTipFilter));
+      btn.textContent = c.label;
+      btn.addEventListener('click', () => {
+        state.healthTipFilter = c.id;
+        renderHealthTipFilters();
+        renderHealthTips();
+      });
+      els.healthTipFilterPills.appendChild(btn);
+    });
   }
 
-  function renderForecast(fc) {
-    if (!fc) return;
-    state.forecast = fc;
-    els.forecastResult.hidden = false;
-    els.fZodiacBadge.textContent = `${fc.zodiac.name} · ${fc.zodiac.element}`;
-    els.fYearNumBadge.textContent = `Año Personal ${fc.personalNum}`;
-    els.fColorBadge.textContent = `Color 2027: ${fc.profile.color}`;
-    els.fTitle.textContent = fc.profile.title;
-    els.fMotto.textContent = `“${fc.profile.motto}”`;
-    els.fZodiacNote.textContent = `${fc.zodiac.name}: ${fc.zodiac.note}`;
+  function renderHealthTips() {
+    els.healthTipsGrid.replaceChildren();
+    const items = state.healthTipFilter === 'todas'
+      ? Data.HEALTH_TIPS
+      : Data.HEALTH_TIPS.filter((t) => t.cat === state.healthTipFilter);
 
-    els.fPillarsGrid.replaceChildren();
-    [
-      ['Tus Manos y Oficio', fc.profile.pillars.oficio],
-      ['Fuerza y Bienestar', fc.profile.pillars.fuerza],
-      ['Hogar y Cariño', fc.profile.pillars.hogar],
-      ['Puerta Nueva 2027', fc.profile.pillars.puerta]
-    ].forEach(([k, v]) => {
+    items.forEach((tip) => {
       const card = document.createElement('div');
-      card.className = 'pillar-card';
-      const st = document.createElement('strong');
-      st.textContent = k;
+      card.className = 'tip-card';
+      const h3 = document.createElement('h3');
+      h3.textContent = tip.title;
       const p = document.createElement('p');
-      p.textContent = v;
-      card.appendChild(st);
-      card.appendChild(p);
-      els.fPillarsGrid.appendChild(card);
-    });
+      p.textContent = tip.text;
+      const acts = document.createElement('div');
+      acts.className = 'tip-card-actions';
 
-    els.fSeasonsGrid.replaceChildren();
-    fc.profile.seasons.forEach((s) => {
-      const ch = document.createElement('div');
-      ch.className = 'season-chip';
-      ch.textContent = s;
-      els.fSeasonsGrid.appendChild(ch);
+      const bSpeak = document.createElement('button');
+      bSpeak.type = 'button';
+      bSpeak.className = 'btn btn-ghost btn-sm';
+      bSpeak.textContent = 'Escuchar';
+      bSpeak.addEventListener('click', () => Speech.speak(`${tip.title}. ${tip.text}`));
+
+      const bWa = document.createElement('button');
+      bWa.type = 'button';
+      bWa.className = 'btn btn-outline btn-sm';
+      bWa.textContent = 'WhatsApp';
+      bWa.addEventListener('click', () => openWhatsAppShare(`Consejo de salud: ${tip.title} — ${tip.text}`));
+
+      acts.appendChild(bSpeak);
+      acts.appendChild(bWa);
+      card.appendChild(h3);
+      card.appendChild(p);
+      card.appendChild(acts);
+      els.healthTipsGrid.appendChild(card);
     });
   }
 
-  /* ---------- SALA 3: Atelier (Conversor + Medidas + Vitrina) ---------- */
-  function renderAchFilters() {
+  /* ---------- HUB 2: IA & MONETIZACIÓN ---------- */
+  function buildCurrentAiPrompt() {
+    const tpl = Data.AI_PROMPT_TEMPLATES.find((t) => t.id === state.aiGoalId) || Data.AI_PROMPT_TEMPLATES[0];
+    const custom = (els.aiTopicInput && els.aiTopicInput.value || '').trim();
+    return tpl.build(custom || tpl.defaultTopic);
+  }
+
+  function renderAiGoalPills() {
+    els.aiGoalPills.replaceChildren();
+    Data.AI_PROMPT_TEMPLATES.forEach((t) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (t.id === state.aiGoalId ? ' is-active' : '');
+      btn.dataset.aiGoal = t.id;
+      btn.setAttribute('aria-pressed', String(t.id === state.aiGoalId));
+      btn.textContent = t.label;
+      btn.addEventListener('click', () => {
+        state.aiGoalId = t.id;
+        renderAiGoalPills();
+        updateAiPromptPreview();
+      });
+      els.aiGoalPills.appendChild(btn);
+    });
+  }
+
+  function updateAiPromptPreview() {
+    els.aiPromptOutput.textContent = buildCurrentAiPrompt();
+  }
+
+  function formatMoney(n) {
+    return `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function computeFairPrice() {
+    const safeNum = (el, maxVal) => {
+      const v = parseFloat(el ? el.value : '0');
+      if (!Number.isFinite(v) || v < 0) return 0;
+      return maxVal != null ? Math.min(maxVal, v) : v;
+    };
+    const materials = safeNum(els.calcMaterials, 100000);
+    const hours = safeNum(els.calcHours, 1000);
+    const rate = safeNum(els.calcRate, 10000);
+    const marginPct = safeNum(els.calcMargin, 300);
+    const weekly = Math.round(safeNum(els.calcWeekly, 200));
+
+    const baseCost = materials + hours * rate;
+    const suggestedPrice = baseCost * (1 + marginPct / 100);
+    const netProfit = Math.max(0, suggestedPrice - materials);
+    const monthly = netProfit * weekly * 4.3;
+
+    els.calcPriceOut.textContent = formatMoney(suggestedPrice);
+    els.calcProfitOut.textContent = formatMoney(netProfit);
+    els.calcMonthlyOut.textContent = formatMoney(monthly);
+
+    return { materials, hours, rate, marginPct, weekly, suggestedPrice, netProfit, monthly };
+  }
+
+  function renderMonetizeFilters() {
+    els.monetizeFilterPills.replaceChildren();
+    Data.MONETIZE_CATEGORIES.forEach((c) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (c.id === state.monetizeFilter ? ' is-active' : '');
+      btn.setAttribute('aria-pressed', String(c.id === state.monetizeFilter));
+      btn.textContent = c.label;
+      btn.addEventListener('click', () => {
+        state.monetizeFilter = c.id;
+        renderMonetizeFilters();
+        renderMonetizeRoutes();
+      });
+      els.monetizeFilterPills.appendChild(btn);
+    });
+  }
+
+  function renderMonetizeRoutes() {
+    els.monetizeRoutesGrid.replaceChildren();
+    const list = state.monetizeFilter === 'todas'
+      ? Data.AI_MONETIZE_ROUTES
+      : Data.AI_MONETIZE_ROUTES.filter((r) => r.cat === state.monetizeFilter);
+
+    list.forEach((r) => {
+      const card = document.createElement('div');
+      card.className = 'route-card';
+
+      const top = document.createElement('div');
+      top.className = 'route-card-top';
+      const b1 = document.createElement('span');
+      b1.className = 'pill-badge pill-badge-emerald';
+      b1.textContent = r.level;
+      const b2 = document.createElement('span');
+      b2.className = 'pill-badge pill-badge-teal';
+      b2.textContent = r.tools;
+      top.appendChild(b1);
+      top.appendChild(b2);
+
+      const h3 = document.createElement('h3');
+      h3.textContent = r.title;
+      const p = document.createElement('p');
+      p.textContent = r.summary;
+
+      const step = document.createElement('div');
+      step.className = 'route-step';
+      step.textContent = `Primer paso hoy (15 min): ${r.firstStep15m}`;
+
+      const acts = document.createElement('div');
+      acts.className = 'inline-actions';
+
+      const bPrompt = document.createElement('button');
+      bPrompt.type = 'button';
+      bPrompt.className = 'btn btn-primary btn-sm';
+      bPrompt.textContent = 'Probar este Prompt IA';
+      bPrompt.addEventListener('click', () => {
+        state.aiGoalId = r.promptPreset;
+        els.aiTopicInput.value = r.topicHint;
+        renderAiGoalPills();
+        updateAiPromptPreview();
+        els.aiTopicInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Prompt listo arriba para copiar en Gemini o ChatGPT.');
+      });
+
+      const bSave = document.createElement('button');
+      bSave.type = 'button';
+      bSave.className = 'btn btn-outline btn-sm';
+      bSave.textContent = 'Guardar idea';
+      bSave.addEventListener('click', () => {
+        addProjectItem({
+          category: 'monetizar',
+          status: 'en_progreso',
+          title: r.title,
+          detail: `${r.firstStep15m} (${r.tools})`
+        });
+      });
+
+      acts.appendChild(bPrompt);
+      acts.appendChild(bSave);
+      card.appendChild(top);
+      card.appendChild(h3);
+      card.appendChild(p);
+      card.appendChild(step);
+      card.appendChild(acts);
+      els.monetizeRoutesGrid.appendChild(card);
+    });
+  }
+
+  function renderAiRadar() {
+    els.aiRadarGrid.replaceChildren();
+    Data.AI_TECH_RADAR.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'radar-card-item';
+      const badge = document.createElement('span');
+      badge.className = 'pill-badge';
+      badge.textContent = item.tag;
+      const h3 = document.createElement('h3');
+      h3.textContent = item.title;
+      const p = document.createElement('p');
+      p.textContent = item.text;
+      card.appendChild(badge);
+      card.appendChild(h3);
+      card.appendChild(p);
+      els.aiRadarGrid.appendChild(card);
+    });
+  }
+
+  /* Proyectos / Logros con IndexedDB ach_photos + rollback + limpieza de huérfanos (OPT-01) */
+  function flushPendingDeletePhoto() {
+    if (state.pendingDeleteTimer) {
+      clearTimeout(state.pendingDeleteTimer);
+      state.pendingDeleteTimer = null;
+    }
+    if (state.pendingDeleteAch && state.pendingDeleteAch.photoId) {
+      const orphanId = state.pendingDeleteAch.photoId;
+      delete state.achPhotosMap[orphanId];
+      Storage.deleteAchPhoto(orphanId).catch(() => {});
+    }
+    state.pendingDeleteAch = null;
+  }
+
+  async function addProjectItem(opts) {
+    if (state.isSavingProject) return false;
+    state.isSavingProject = true;
+    if (els.btnAddAchievement) els.btnAddAchievement.disabled = true;
+    try {
+      const prevList = state.achievements.slice();
+      const id = `proj-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      let photoId = null;
+
+      if (opts.photoDataUrl) {
+        photoId = `achphoto-${id}`;
+        const putRes = await Storage.putAchPhoto({ id: photoId, dataUrl: opts.photoDataUrl, createdAt: Date.now() });
+        state.achPhotosMap[photoId] = opts.photoDataUrl;
+        if (!putRes.ok) {
+          showToast('Foto guardada solo en esta sesión (memoria limitada).');
+        }
+      }
+
+      const item = {
+        id,
+        category: opts.category || 'monetizar',
+        status: opts.status || 'en_progreso',
+        title: String(opts.title || '').trim().slice(0, 80),
+        detail: String(opts.detail || '').trim().slice(0, 500),
+        photoId,
+        createdAt: new Date().toISOString()
+      };
+
+      state.achievements.unshift(item);
+      const saveRes = persistAchievements();
+      if (!saveRes.ok) {
+        state.achievements = prevList;
+        if (photoId) {
+          delete state.achPhotosMap[photoId];
+          await Storage.deleteAchPhoto(photoId);
+        }
+        showToast('Espacio lleno en este teléfono: no se pudo guardar el proyecto.');
+        return false;
+      }
+
+      renderAchStats();
+      renderAchievements();
+      showToast('Guardado en tus Proyectos.');
+      return true;
+    } finally {
+      state.isSavingProject = false;
+      if (els.btnAddAchievement) els.btnAddAchievement.disabled = false;
+    }
+  }
+
+  function renderAchStats() {
+    const done = state.achievements.filter((a) => a.status === 'terminado').length;
+    const prog = state.achievements.length - done;
+    els.statDoneCount.textContent = `${done} logrados`;
+    els.statProgCount.textContent = `${prog} en marcha`;
+    els.statTotalCount.textContent = `${state.achievements.length} total`;
+  }
+
+  function renderAchFilterPills() {
     els.achFilterPills.replaceChildren();
-    Data.ATELIER_CATEGORIES.forEach((c) => {
+    Data.PROJECT_CATEGORIES.forEach((c) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pill-btn' + (c.id === state.achFilter ? ' is-active' : '');
+      btn.setAttribute('aria-pressed', String(c.id === state.achFilter));
       btn.textContent = c.label;
       btn.addEventListener('click', () => {
         state.achFilter = c.id;
-        renderAchFilters();
+        renderAchFilterPills();
         renderAchievements();
       });
       els.achFilterPills.appendChild(btn);
@@ -402,98 +842,76 @@
   }
 
   function renderAchievements() {
-    const doneCount = state.achievements.filter((a) => a.status === 'terminado').length;
-    const progCount = state.achievements.length - doneCount;
-    els.statDoneCount.textContent = String(doneCount);
-    els.statProgCount.textContent = String(progCount);
-    els.statTotalCount.textContent = String(state.achievements.length);
-
+    els.achievementsList.replaceChildren();
     const list = state.achFilter === 'todas'
       ? state.achievements
       : state.achievements.filter((a) => a.category === state.achFilter);
 
-    els.achievementsList.replaceChildren();
     if (!list.length) {
-      const empty = document.createElement('p');
-      empty.className = 'empty-state';
-      empty.textContent = 'Aún no hay creaciones en esta categoría. Agrega arriba tu próximo logro o prenda.';
+      const empty = document.createElement('div');
+      empty.className = 'empty-box';
+      empty.textContent = 'Aún no hay proyectos en esta categoría. Agrega tu primera idea arriba.';
       els.achievementsList.appendChild(empty);
       return;
     }
 
-    const catLabels = { costura: 'Alta Costura', cocina: 'Cocina y Sazón', origami: 'Origami / Porcelana', meta: 'Meta 2027' };
-    list.forEach((a) => {
-      const card = document.createElement('article');
-      card.className = 'ach-card' + (a.status === 'terminado' ? ' is-done' : '');
+    const catLabelMap = Object.fromEntries(Data.PROJECT_CATEGORIES.map((c) => [c.id, c.label]));
+    list.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'ach-card';
       card.setAttribute('role', 'listitem');
 
-      const photoUrl = (a.photoId && state.achPhotosMap[a.photoId]) || a.photoDataUrl || null;
-      if (photoUrl) {
+      const head = document.createElement('div');
+      head.className = 'ach-card-head';
+      const catBadge = document.createElement('span');
+      catBadge.className = 'pill-badge pill-badge-teal';
+      catBadge.textContent = catLabelMap[item.category] || 'Proyecto';
+
+      const stBadge = document.createElement('span');
+      stBadge.className = item.status === 'terminado' ? 'pill-badge pill-badge-emerald' : 'pill-badge pill-badge-coral';
+      stBadge.textContent = item.status === 'terminado' ? 'Logrado' : 'En marcha';
+      head.appendChild(catBadge);
+      head.appendChild(stBadge);
+
+      const h3 = document.createElement('h3');
+      h3.textContent = item.title;
+
+      card.appendChild(head);
+      card.appendChild(h3);
+
+      if (item.detail) {
+        const p = document.createElement('p');
+        p.textContent = item.detail;
+        card.appendChild(p);
+      }
+
+      const photoSrc = item.photoId ? state.achPhotosMap[item.photoId] : null;
+      if (photoSrc) {
         const img = document.createElement('img');
-        img.className = 'ach-card-img';
-        img.src = photoUrl;
-        img.alt = a.title;
+        img.className = 'ach-thumb';
+        img.src = photoSrc;
+        img.alt = item.title;
         card.appendChild(img);
       }
 
-      const head = document.createElement('div');
-      head.className = 'ach-head';
-      const tag = document.createElement('span');
-      tag.className = `ach-tag cat-${a.category || 'costura'}`;
-      tag.textContent = catLabels[a.category] || 'Creación';
-      const st = document.createElement('span');
-      st.className = 'ach-status-pill' + (a.status === 'terminado' ? ' is-done' : '');
-      st.textContent = a.status === 'terminado' ? 'Terminado' : 'En progreso';
-      head.appendChild(tag);
-      head.appendChild(st);
-      card.appendChild(head);
-
-      const title = document.createElement('h3');
-      title.className = 'ach-title';
-      title.textContent = a.title;
-      card.appendChild(title);
-
-      if (a.detail) {
-        const p = document.createElement('p');
-        p.className = 'ach-detail';
-        p.textContent = a.detail;
-        card.appendChild(p);
-      }
-      if (a.measures) {
-        const m = document.createElement('p');
-        m.className = 'ach-measures';
-        m.textContent = a.measures;
-        card.appendChild(m);
-      }
-
       const acts = document.createElement('div');
-      acts.className = 'ach-actions';
+      acts.className = 'inline-actions';
 
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.className = 'btn btn-outline btn-sm';
-      toggleBtn.textContent = a.status === 'terminado' ? 'Reabrir' : 'Terminado';
+      toggleBtn.textContent = item.status === 'terminado' ? 'Marcar en marcha' : 'Marcar logrado';
       toggleBtn.addEventListener('click', () => {
-        const prev = a.status;
-        a.status = prev === 'terminado' ? 'en_progreso' : 'terminado';
-        const res = persistAchievements();
-        if (!res.ok) {
-          a.status = prev;
-          renderAchievements();
-          showToast(`No se pudo actualizar en disco (${res.error}).`);
+        const prev = item.status;
+        item.status = item.status === 'terminado' ? 'en_progreso' : 'terminado';
+        if (!persistAchievements().ok) {
+          item.status = prev;
+          showToast('No se pudo actualizar el estado por espacio lleno.');
           return;
         }
+        renderAchStats();
         renderAchievements();
-        showToast(a.status === 'terminado' ? 'Logro marcado como terminado.' : 'Logro en progreso.');
-      });
-
-      const waBtn = document.createElement('button');
-      waBtn.type = 'button';
-      waBtn.className = 'btn btn-ghost btn-sm';
-      waBtn.textContent = 'WhatsApp';
-      waBtn.addEventListener('click', () => {
-        const txt = `Mira lo que voy creando (${catLabels[a.category] || 'Atelier'}): ${a.title}${a.detail ? ' — ' + a.detail : ''}${a.measures ? ' [' + a.measures + ']' : ''}`;
-        openWhatsAppShare(txt);
+        if (item.status === 'terminado') Vitality.triggerCenter('¡Logro completado! Sigue brillando');
       });
 
       const delBtn = document.createElement('button');
@@ -501,285 +919,377 @@
       delBtn.className = 'btn btn-ghost btn-sm';
       delBtn.textContent = 'Eliminar';
       delBtn.addEventListener('click', () => {
-        const idx = state.achievements.findIndex((x) => x.id === a.id);
-        if (idx === -1) return;
+        // Si había un proyecto borrado pendiente de limpieza IDB, purgar su foto ahora (OPT-01)
+        flushPendingDeletePhoto();
+        const prevList = state.achievements.slice();
+        const idx = state.achievements.findIndex((x) => x.id === item.id);
+        if (idx < 0) return;
         const removed = state.achievements.splice(idx, 1)[0];
-        const delRes = persistAchievements();
-        if (!delRes.ok) {
-          state.achievements.splice(idx, 0, removed);
-          showToast(`No se pudo eliminar en disco (${delRes.error}).`);
+        if (!persistAchievements().ok) {
+          state.achievements = prevList;
+          showToast('No se pudo guardar el borrado.');
           return;
         }
-        state.lastDeletedAch = { item: removed, index: idx };
+        state.pendingDeleteAch = removed;
+        renderAchStats();
         renderAchievements();
-        showToast('Creación eliminada.', 'Deshacer', () => {
-          if (!state.lastDeletedAch) return;
-          const { item, index } = state.lastDeletedAch;
-          state.achievements.splice(Math.min(index, state.achievements.length), 0, item);
-          const uRes = persistAchievements();
-          state.lastDeletedAch = null;
+
+        state.pendingDeleteTimer = setTimeout(() => {
+          flushPendingDeletePhoto();
+        }, 5500);
+
+        showToast('Proyecto eliminado.', 'Deshacer', () => {
+          if (!state.pendingDeleteAch) return;
+          if (state.pendingDeleteTimer) {
+            clearTimeout(state.pendingDeleteTimer);
+            state.pendingDeleteTimer = null;
+          }
+          const restore = state.pendingDeleteAch;
+          state.pendingDeleteAch = null;
+          state.achievements.splice(Math.min(idx, state.achievements.length), 0, restore);
+          persistAchievements();
+          renderAchStats();
           renderAchievements();
-          showToast(uRes.ok ? 'Creación restaurada.' : `Restaurada solo en pantalla (${uRes.error}).`);
+          showToast('Proyecto restaurado.');
         }, 5500);
       });
 
       acts.appendChild(toggleBtn);
-      acts.appendChild(waBtn);
       acts.appendChild(delBtn);
       card.appendChild(acts);
       els.achievementsList.appendChild(card);
     });
   }
 
-  /* ---------- SALA 4: Mensajes + WhatsApp + Postal ---------- */
-  function getTimeSlot() {
+  /* ---------- HUB 3: HORÓSCOPO DIARIO VIVO + HORIZONTE 2027 ---------- */
+  function computeDailyHoroscope(signId) {
+    const signIdx = Math.max(0, Data.ZODIAC_SIGNS.findIndex((z) => z.id === signId));
+    const sign = Data.ZODIAC_SIGNS[signIdx] || Data.ZODIAC_SIGNS[0];
+    const now = new Date();
+    const daySeed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate();
+    const pools = Data.DAILY_HOROSCOPE_POOLS;
+    // Multiplicadores coprimos con 12 (1, 5, 7, 11) -> 12/12 lecturas únicas por eje cada día (DEF-06)
+    return {
+      sign,
+      dateLabel: now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+      overview: pools.overviews[(daySeed + signIdx * 1) % pools.overviews.length],
+      health: pools.health[(daySeed * 3 + signIdx * 5 + 2) % pools.health.length],
+      money: pools.money[(daySeed * 5 + signIdx * 7 + 4) % pools.money.length],
+      heart: pools.heart[(daySeed * 7 + signIdx * 11 + 1) % pools.heart.length],
+      color: pools.colors[(daySeed + signIdx * 7 + 3) % pools.colors.length],
+      number: ((daySeed + signIdx * 5) % 9) + 1,
+      hour: pools.hours[(daySeed * 3 + signIdx * 11 + 5) % pools.hours.length],
+      affirmation: pools.affirmations[(daySeed * 11 + signIdx * 5 + 7) % pools.affirmations.length]
+    };
+  }
+
+  function renderZodiacPicker() {
+    els.zodiacPickerGrid.replaceChildren();
+    Data.ZODIAC_SIGNS.forEach((z) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'zodiac-btn' + (z.id === state.todaySignId ? ' is-active' : '');
+      btn.dataset.signId = z.id;
+      btn.setAttribute('aria-pressed', String(z.id === state.todaySignId));
+      const sym = document.createElement('span');
+      sym.className = 'z-sym';
+      sym.setAttribute('aria-hidden', 'true');
+      sym.textContent = z.symbol;
+      const strong = document.createElement('strong');
+      strong.textContent = z.name;
+      const small = document.createElement('small');
+      small.textContent = z.element;
+      btn.appendChild(sym);
+      btn.appendChild(strong);
+      btn.appendChild(small);
+      btn.addEventListener('click', () => {
+        state.todaySignId = z.id;
+        savePrefs();
+        renderZodiacPicker();
+        renderTodayHoroscope();
+      });
+      els.zodiacPickerGrid.appendChild(btn);
+    });
+  }
+
+  function renderTodayHoroscope() {
+    const h = computeDailyHoroscope(state.todaySignId);
+    els.horoscopeDateLabel.textContent = `Horóscopo vivo · ${h.dateLabel}`;
+    els.todaySignBadge.textContent = `${h.sign.symbol} ${h.sign.name} · ${h.sign.element}`;
+    els.hTodayColor.textContent = `Color: ${h.color}`;
+    els.hTodayNumber.textContent = `Número clave: ${h.number}`;
+    els.hTodayHour.textContent = `Hora ideal: ${h.hour}`;
+    els.hTodayOverview.textContent = h.overview;
+    els.hTodayHealth.textContent = h.health;
+    els.hTodayMoney.textContent = h.money;
+    els.hTodayHeart.textContent = h.heart;
+    els.hTodayAffirmation.textContent = `Afirmación de hoy: “${h.affirmation}”`;
+    return h;
+  }
+
+  /* Validación estricta de fecha de nacimiento + Año Personal 2027 */
+  function validateBirthInput(dayRaw, monthRaw, yearRaw) {
+    const dStr = String(dayRaw == null ? '' : dayRaw).trim();
+    const mStr = String(monthRaw == null ? '' : monthRaw).trim();
+    const yStr = String(yearRaw == null ? '' : yearRaw).trim();
+    if (!/^\d+$/.test(dStr) || !/^\d+$/.test(mStr)) {
+      return { ok: false, error: 'Ingresa un día y un mes válidos en números enteros.' };
+    }
+    const day = Number(dStr);
+    const month = Number(mStr);
+    if (!Number.isInteger(month) || month < 1 || month > 12) {
+      return { ok: false, error: 'Elige un mes entre Enero y Diciembre.' };
+    }
+    let year = null;
+    if (yStr !== '') {
+      if (!/^\d{4}$/.test(yStr)) {
+        return { ok: false, error: 'El año debe tener 4 dígitos (entre 1920 y 2026).' };
+      }
+      year = Number(yStr);
+      if (year < 1920 || year > 2026) {
+        return { ok: false, error: 'Ingresa un año entre 1920 y 2026.' };
+      }
+    }
+    const checkYear = year || 2024; // Si no pone año, 29 feb es válido (2024 bisiesto)
+    const maxDays = new Date(checkYear, month, 0).getDate();
+    if (!Number.isInteger(day) || day < 1 || day > maxDays) {
+      return { ok: false, error: `Ese mes solo tiene ${maxDays} días${year ? ` en ${year}` : ''}.` };
+    }
+    return { ok: true, day, month, year };
+  }
+
+  function reduceTo1to9(num) {
+    let n = Math.abs(Math.floor(Number(num) || 0));
+    if (!Number.isFinite(n) || n <= 0) return 1;
+    while (n > 9) {
+      let sum = 0;
+      while (n > 0) {
+        sum += n % 10;
+        n = Math.floor(n / 10);
+      }
+      n = sum;
+    }
+    return Math.max(1, Math.min(9, n));
+  }
+
+  function getZodiacForDate(day, month) {
+    const md = month * 100 + day;
+    for (const z of Data.PREDICTION_2027.zodiac) {
+      const s = z.start[0] * 100 + z.start[1];
+      const e = z.end[0] * 100 + z.end[1];
+      if (s <= e) {
+        if (md >= s && md <= e) return z;
+      } else {
+        if (md >= s || md <= e) return z;
+      }
+    }
+    return Data.PREDICTION_2027.zodiac[0];
+  }
+
+  function computeForecast2027(day, month, year) {
+    const zodiac = getZodiacForDate(day, month);
+    const digits = `${day}${month}2027`;
+    let sum = 0;
+    for (const ch of digits) sum += Number(ch) || 0;
+    const yearNum = reduceTo1to9(sum);
+    const info = Data.PREDICTION_2027.years[yearNum] || Data.PREDICTION_2027.years[1];
+    return { day, month, year, zodiac, yearNum, info };
+  }
+
+  function renderForecast(fc) {
+    if (!fc) return;
+    state.forecast = fc;
+    els.forecastResult.hidden = false;
+    els.fZodiacBadge.textContent = `${fc.zodiac.name} · ${fc.zodiac.element}`;
+    els.fYearNumBadge.textContent = `Año Personal ${fc.yearNum}`;
+    els.fColorBadge.textContent = `Energía: ${fc.info.color}`;
+    els.fTitle.textContent = fc.info.title;
+    els.fMotto.textContent = `“${fc.info.motto}”`;
+    els.fZodiacNote.textContent = fc.zodiac.note;
+
+    els.fPillarsGrid.replaceChildren();
+    const pillarEntries = [
+      ['Salud y Vitalidad 2027', fc.info.pillars.salud],
+      ['IA y Monetización', fc.info.pillars.ia],
+      ['Hogar y Calma', fc.info.pillars.hogar],
+      ['Puerta Clave 2027', fc.info.pillars.puerta]
+    ];
+    pillarEntries.forEach(([title, text]) => {
+      const box = document.createElement('div');
+      box.className = 'pillar-box';
+      const st = document.createElement('strong');
+      st.textContent = title;
+      const p = document.createElement('p');
+      p.textContent = text;
+      box.appendChild(st);
+      box.appendChild(p);
+      els.fPillarsGrid.appendChild(box);
+    });
+
+    els.fSeasonsGrid.replaceChildren();
+    fc.info.seasons.forEach((s) => {
+      const box = document.createElement('div');
+      box.className = 'season-box';
+      box.textContent = s;
+      els.fSeasonsGrid.appendChild(box);
+    });
+  }
+
+  function loadSavedBirth() {
+    const b = Storage.safeJsonGet(LS_BIRTH, null);
+    if (!b || typeof b !== 'object') return;
+    const valid = validateBirthInput(b.day, b.month, b.year == null ? '' : b.year);
+    if (!valid.ok) return;
+    state.birth = { day: valid.day, month: valid.month, year: valid.year };
+    els.birthDay.value = String(valid.day);
+    els.birthMonth.value = String(valid.month);
+    if (valid.year) els.birthYear.value = String(valid.year);
+    const fc = computeForecast2027(valid.day, valid.month, valid.year);
+    state.todaySignId = fc.zodiac.id;
+    renderForecast(fc);
+  }
+
+  /* ---------- HUB 4: MOTIVACIÓN, WHATSAPP, POSTAL & ÁLBUM ---------- */
+  function getMomentBucket() {
     const h = new Date().getHours();
-    if (h >= 5 && h < 12) return { cat: 'manana', label: 'Buenos días' };
-    if (h >= 12 && h < 19) return { cat: 'tarde', label: 'Buenas tardes' };
-    return { cat: 'noche', label: 'Buenas noches' };
+    if (h < 12) return { cat: 'manana', label: 'Mañana con vitalidad', greeting: 'Buenos días, hermanita Mile' };
+    if (h < 19) return { cat: 'tarde', label: 'Tarde en equilibrio', greeting: 'Buenas tardes, hermanita Mile' };
+    return { cat: 'noche', label: 'Noche en calma', greeting: 'Buenas noches, hermanita Mile' };
   }
 
-  function getActiveMessagePool() {
-    if (state.quoteCat === 'momento') {
-      const slot = getTimeSlot();
-      return Data.MESSAGES.filter((m) => m.cat === slot.cat);
+  function getQuotesForCategory(catId) {
+    if (catId === 'momento') {
+      const bucket = getMomentBucket();
+      return Data.MESSAGES.filter((m) => m.cat === bucket.cat);
     }
-    if (state.quoteCat === 'mias') {
-      return state.customQuotes;
+    if (catId === 'mias') return state.customQuotes;
+    return Data.MESSAGES.filter((m) => m.cat === catId);
+  }
+
+  function getActiveQuoteObj() {
+    if (state.customQuoteText) {
+      return { text: state.customQuoteText, author: 'Selección para tu postal' };
     }
-    return Data.MESSAGES.filter((m) => m.cat === state.quoteCat);
+    const list = getQuotesForCategory(state.quoteCat);
+    if (!list.length) return { text: '', author: '' };
+    const idx = ((state.quoteIdx % list.length) + list.length) % list.length;
+    return list[idx];
   }
 
-  function currentQuoteObj() {
-    if (state.customQuoteText) return { text: state.customQuoteText, author: 'Horizonte 2027', cat: 'momento' };
-    const pool = getActiveMessagePool();
-    if (!pool.length) return state.quoteCat === 'mias' ? null : Data.MESSAGES[0];
-    return pool[state.quoteIdx % pool.length];
-  }
-
-  function renderQuotePills() {
+  function renderQuoteCategories() {
     els.quoteCategoryPills.replaceChildren();
     Data.MESSAGE_CATEGORIES.forEach((c) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pill-btn' + (c.id === state.quoteCat ? ' is-active' : '');
-      btn.textContent = c.id === 'mias' ? `Mis frases (${state.customQuotes.length})` : c.label;
+      btn.dataset.quoteCat = c.id;
+      btn.setAttribute('aria-pressed', String(c.id === state.quoteCat));
+      btn.textContent = c.id === 'mias' ? `${c.label} (${state.customQuotes.length})` : c.label;
       btn.addEventListener('click', () => {
         state.quoteCat = c.id;
         state.quoteIdx = 0;
         state.customQuoteText = null;
         savePrefs();
-        renderQuotePills();
-        renderQuote();
-        if (state.view === 'mensajes') renderCardPreview();
+        renderQuoteCategories();
+        renderDailyQuote();
+        renderCardPreview();
       });
       els.quoteCategoryPills.appendChild(btn);
     });
   }
 
-  function renderQuote() {
-    const slot = getTimeSlot();
-    els.momentGreetingEyebrow.textContent = `${slot.label} · Para compartir`;
-    const q = currentQuoteObj();
-    const catMeta = Data.MESSAGE_CATEGORIES.find((c) => c.id === state.quoteCat);
-    els.dailyQuoteTag.textContent = state.quoteCat === 'momento' ? slot.label : (catMeta ? catMeta.label : 'Frase');
-    const quoteBtns = [els.btnNewQuote, els.btnShareQuoteWa, els.btnCopyQuote, els.btnSpeakQuote, els.btnUseQuoteOnCard];
-    if (!q) {
-      els.dailyQuoteText.textContent = 'Aún no tienes frases guardadas. Escribe la primera abajo.';
-      els.dailyQuoteAuthor.textContent = '— Mis frases';
-      quoteBtns.forEach((b) => { if (b) b.disabled = true; });
+  function renderDailyQuote() {
+    const moment = getMomentBucket();
+    els.momentGreetingEyebrow.textContent = moment.greeting;
+    els.vitalityGreeting.textContent = `${moment.greeting} · Tu espacio vivo`;
+    const list = getQuotesForCategory(state.quoteCat);
+    if (state.quoteCat === 'mias' && !list.length) {
+      els.dailyQuoteTag.textContent = 'Mis frases (0)';
+      els.dailyQuoteText.textContent = 'Aún no has guardado frases propias. Escribe una abajo para tenerla lista y compartirla por WhatsApp.';
+      els.dailyQuoteAuthor.textContent = 'Tu colección personal';
       return;
     }
-    quoteBtns.forEach((b) => { if (b) b.disabled = false; });
+    const q = getActiveQuoteObj();
+    const catInfo = Data.MESSAGE_CATEGORIES.find((c) => c.id === state.quoteCat);
+    els.dailyQuoteTag.textContent = state.quoteCat === 'momento' ? moment.label : (catInfo ? catInfo.label : 'Motivación');
     els.dailyQuoteText.textContent = `“${q.text}”`;
-    els.dailyQuoteAuthor.textContent = `— ${q.author || 'Con cariño'}`;
+    els.dailyQuoteAuthor.textContent = `— ${q.author || 'Jamile Nova'}`;
   }
 
-  /* ---------- Carta modal ---------- */
-  function renderLetterContent() {
-    els.letterBodyHost.replaceChildren();
-    Data.RAED_LETTER.paragraphs.forEach((para) => {
-      const p = document.createElement('p');
-      p.textContent = para;
-      els.letterBodyHost.appendChild(p);
-    });
-    els.letterSignature.textContent = Data.RAED_LETTER.signature;
+  function getSelectedPhotoSrc() {
+    if (!state.photos.length) return null;
+    const found = state.photos.find((p) => p.id === state.selectedPhotoId) || state.photos[0];
+    return found ? (found.dataUrl || found.src) : null;
   }
 
-  function trapFocus(container, event) {
-    if (event.key !== 'Tab') return;
-    const focusables = Array.from(
-      container.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
-    ).filter((el) => el.offsetParent !== null);
-    if (!focusables.length) return;
-    const first = focusables[0], last = focusables[focusables.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-  }
-
-  function openLetterModal() {
-    Origami3D.stopAnimateFolding();
-    state.lastFocusedBeforeModal = document.activeElement;
-    renderLetterContent();
-    els.letterModal.hidden = false;
-    setBackgroundInert(true);
-    setTimeout(() => els.btnCloseLetter.focus(), 20);
-  }
-
-  function closeLetterModal() {
-    els.letterModal.hidden = true;
-    setBackgroundInert(false);
-    Speech.stop();
-    if (state.lastFocusedBeforeModal && typeof state.lastFocusedBeforeModal.focus === 'function') {
-      state.lastFocusedBeforeModal.focus();
-    }
-  }
-
-  /* ---------- Audio y medios ---------- */
-  function renderSoundscapes() {
-    const aState = AudioEng.getState();
-    els.soundscapeGrid.replaceChildren();
-    Data.SOUNDSCAPES.forEach((sc) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'soundscape-card' + (aState.isSynthPlaying && aState.soundscapeId === sc.id ? ' is-active' : '');
-      const st = document.createElement('strong');
-      st.textContent = sc.name;
-      const sp = document.createElement('span');
-      sp.textContent = sc.desc;
-      btn.appendChild(st);
-      btn.appendChild(sp);
-      btn.addEventListener('click', () => {
-        AudioEng.startSynth(sc.id);
-        updateAudioUI();
-        renderSoundscapes();
-        syncActiveTrackRowHighlight(null, false);
-      });
-      els.soundscapeGrid.appendChild(btn);
+  function renderCardPreview() {
+    const q = getActiveQuoteObj();
+    CardExport.renderCard(els.cardPreviewCanvas, {
+      format: state.cardFormat,
+      frameStyle: state.cardFrame,
+      quoteText: q.text,
+      includePhoto: state.includePhoto,
+      photoSrc: getSelectedPhotoSrc()
     });
   }
 
-  function updateAudioUI() {
-    const aState = AudioEng.getState();
-    const active = aState.isSynthPlaying || aState.isTrackPlaying || aState.isBreezeOn;
-    els.btnAudioQuick.setAttribute('aria-pressed', String(active));
-    els.audioQuickLabel.textContent = active ? 'Sonando' : 'Música';
-    els.btnBreezeToggle.setAttribute('aria-pressed', String(aState.isBreezeOn));
-    els.btnBreezeToggle.textContent = aState.isBreezeOn ? 'Brisa de otoño: On' : 'Brisa de otoño: Off';
-  }
-
-  function formatTime(sec) {
-    const s = Math.max(0, Math.floor(sec || 0));
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  }
-
-  function syncActiveTrackRowHighlight(activeId, isPlaying) {
-    els.trackList.querySelectorAll('.track-row').forEach((row) => {
-      row.classList.toggle('is-active', Boolean(isPlaying && row.dataset.trackId === activeId));
-    });
-  }
-
-  function renderTrackList() {
-    els.trackList.replaceChildren();
-    if (!state.tracks.length) {
-      const empty = document.createElement('p');
-      empty.className = 'muted-sm';
-      empty.textContent = 'Sube un MP3/M4A/WAV arriba para tener tu propia música aquí.';
-      els.trackList.appendChild(empty);
-      return;
-    }
-    const aState = AudioEng.getState();
-    state.tracks.forEach((tr) => {
-      const row = document.createElement('div');
-      row.className = 'track-row' + (aState.isTrackPlaying && aState.activeTrackId === tr.id ? ' is-active' : '');
-      row.dataset.trackId = tr.id;
-      row.setAttribute('role', 'listitem');
-      const info = document.createElement('div');
-      info.className = 'track-row-info';
-      const name = document.createElement('span');
-      name.className = 'track-row-name';
-      name.textContent = tr.name;
-      const sub = document.createElement('span');
-      sub.className = 'track-row-sub';
-      sub.textContent = tr.source === 'preload' ? 'Incluida en el atelier' : (tr.volatile ? 'Temporal (memoria)' : 'Guardada en este teléfono');
-      info.appendChild(name);
-      info.appendChild(sub);
-      info.addEventListener('click', async () => {
-        els.trackPlayerBar.hidden = false;
-        els.trackCurrentTitle.textContent = tr.name;
-        const res = await AudioEng.playTrack(tr);
-        if (!res.ok && !res.cancelled) showToast(res.error || 'No se pudo reproducir.');
-        renderSoundscapes();
-        updateAudioUI();
-        syncActiveTrackRowHighlight(tr.id, res.ok);
-        els.btnTrackPlayPause.textContent = res.ok ? 'Pausar' : 'Reproducir';
-      });
-      row.appendChild(info);
-      if (tr.source !== 'preload') {
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'btn btn-ghost btn-sm';
-        del.textContent = 'Quitar';
-        del.addEventListener('click', async () => {
-          const delRes = await Storage.deleteTrack(tr.id);
-          if (!delRes.ok) { showToast('No se pudo quitar la canción del almacenamiento.'); return; }
-          if (AudioEng.getState().activeTrackId === tr.id) {
-            AudioEng.clearActiveTrack(tr.id);
-            els.trackPlayerBar.hidden = true;
-          }
-          state.tracks = state.tracks.filter((x) => x.id !== tr.id);
-          renderTrackList();
-          updateAudioUI();
-        });
-        row.appendChild(del);
-      }
-      els.trackList.appendChild(row);
-    });
-  }
-
+  /* ---------- Galería de Fotos & Música Extra ---------- */
   async function loadMedia() {
     const manifest = window.MileMediaManifest || { photos: [], tracks: [] };
-    const prePhotos = (manifest.photos || []).map((p) => ({ id: `preload-${p.src}`, name: p.name || 'Foto', src: p.src, source: 'preload' }));
-    const localPhotos = await Storage.getPhotos();
-    state.photos = prePhotos.concat(localPhotos.map((p) => Object.assign({}, p, { source: 'local' })));
-    if (!state.selectedPhotoId || !state.photos.some((p) => p.id === state.selectedPhotoId)) {
-      state.selectedPhotoId = state.photos.length ? state.photos[0].id : null;
+    const [dbPhotos, dbAchPhotos, dbTracks] = await Promise.all([
+      Storage.getPhotos(),
+      Storage.getAchPhotos(),
+      Storage.getTracks()
+    ]);
+
+    state.achPhotosMap = {};
+    for (const rec of dbAchPhotos) {
+      if (rec && rec.id && rec.dataUrl) state.achPhotosMap[rec.id] = rec.dataUrl;
     }
 
-    const preTracks = (manifest.tracks || []).map((t) => ({ id: `preload-${t.src}`, name: t.name || 'Canción', url: t.src, source: 'preload' }));
-    const localTracks = await Storage.getTracks();
-    state.tracks = preTracks.concat(localTracks.map((t) => Object.assign({}, t, { source: 'local' })));
+    const bundlePhotos = (manifest.photos || []).map((p, i) => ({
+      id: `bundle-p-${i}`,
+      name: p.name || `Recuerdo ${i + 1}`,
+      src: p.src,
+      source: 'bundle'
+    }));
+    const bundleTracks = (manifest.tracks || []).map((t, i) => ({
+      id: `bundle-t-${i}`,
+      name: t.name || `Pista ${i + 1}`,
+      url: t.src,
+      source: 'bundle'
+    }));
 
-    const achPhotos = await Storage.getAchPhotos();
-    const map = {};
-    achPhotos.forEach((p) => { if (p && p.id && p.dataUrl) map[p.id] = p.dataUrl; });
-    state.achPhotosMap = map;
+    state.photos = bundlePhotos.concat(dbPhotos || []);
+    state.tracks = bundleTracks.concat(dbTracks || []);
+    if (!state.selectedPhotoId && state.photos.length) {
+      state.selectedPhotoId = state.photos[0].id;
+    }
 
     renderPhotoGallery();
-    renderAchievements();
     renderTrackList();
+    renderAchievements();
+    renderCardPreview();
   }
 
   function renderPhotoGallery() {
     els.photoGallery.replaceChildren();
     if (!state.photos.length) {
-      const empty = document.createElement('p');
-      empty.className = 'empty-state';
-      empty.textContent = 'Tu postal luce hermosa solo con origami. Cuando quieras, añade fotos aquí.';
+      const empty = document.createElement('div');
+      empty.className = 'empty-box';
+      empty.textContent = 'Sin fotos aún. Agrega fotos desde tu teléfono para ponerlas en tus postales.';
       els.photoGallery.appendChild(empty);
       return;
     }
-    state.photos.forEach((ph) => {
+
+    state.photos.forEach((p) => {
       const tile = document.createElement('div');
-      tile.className = 'photo-tile' + (ph.id === state.selectedPhotoId ? ' is-selected' : '');
+      tile.className = 'photo-tile' + (p.id === state.selectedPhotoId ? ' is-selected' : '');
       tile.setAttribute('role', 'listitem');
-      tile.setAttribute('tabindex', '0');
-      const img = document.createElement('img');
-      img.src = ph.src || ph.dataUrl;
-      img.alt = ph.name || 'Foto';
-      tile.appendChild(img);
+      tile.tabIndex = 0;
+
       const selectPhoto = () => {
-        state.selectedPhotoId = ph.id;
+        state.selectedPhotoId = p.id;
         savePrefs();
         renderPhotoGallery();
         renderCardPreview();
@@ -791,523 +1301,741 @@
           selectPhoto();
         }
       });
-      if (ph.source !== 'preload') {
+
+      const img = document.createElement('img');
+      img.src = p.dataUrl || p.src;
+      img.alt = p.name || 'Recuerdo';
+
+      const cap = document.createElement('div');
+      cap.className = 'photo-tile-caption';
+      cap.textContent = p.name || 'Recuerdo';
+
+      tile.appendChild(img);
+      tile.appendChild(cap);
+
+      if (p.source !== 'bundle') {
         const rm = document.createElement('button');
         rm.type = 'button';
         rm.className = 'photo-remove-btn';
+        rm.setAttribute('aria-label', `Quitar foto ${p.name || ''}`);
         rm.textContent = '×';
-        rm.setAttribute('aria-label', `Eliminar foto ${ph.name}`);
         rm.addEventListener('click', async (ev) => {
           ev.stopPropagation();
-          const delRes = await Storage.deletePhoto(ph.id);
-          if (!delRes.ok) { showToast('No se pudo eliminar la foto del almacenamiento.'); return; }
-          state.photos = state.photos.filter((x) => x.id !== ph.id);
-          if (state.selectedPhotoId === ph.id) state.selectedPhotoId = state.photos.length ? state.photos[0].id : null;
-          savePrefs();
-          renderPhotoGallery();
-          renderCardPreview();
+          await Storage.deletePhoto(p.id);
+          if (state.selectedPhotoId === p.id) state.selectedPhotoId = null;
+          await loadMedia();
+          showToast('Foto eliminada.');
         });
         tile.appendChild(rm);
       }
+
       els.photoGallery.appendChild(tile);
     });
   }
 
-  function renderCardPreview() {
-    const q = currentQuoteObj();
-    const selPhoto = state.photos.find((p) => p.id === state.selectedPhotoId);
-    CardExport.renderCard(els.cardPreviewCanvas, {
-      format: state.cardFormat,
-      frameStyle: state.cardFrame,
-      figureId: state.figureId,
-      quoteText: q ? q.text : '',
-      includePhoto: state.includePhoto,
-      photoSrc: selPhoto ? (selPhoto.src || selPhoto.dataUrl) : null
+  function renderSoundscapeGrid() {
+    els.soundscapeGrid.replaceChildren();
+    const cur = AudioEng.getState().soundscapeId;
+    Data.SOUNDSCAPES.forEach((sc) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'soundscape-btn' + (sc.id === cur ? ' is-active' : '');
+      btn.dataset.scId = sc.id;
+      const st = document.createElement('strong');
+      st.textContent = sc.name;
+      const sp = document.createElement('span');
+      sp.textContent = sc.desc;
+      btn.appendChild(st);
+      btn.appendChild(sp);
+      btn.addEventListener('click', () => {
+        AudioEng.startSynth(sc.id);
+        renderSoundscapeGrid();
+        syncAudioButtons();
+      });
+      els.soundscapeGrid.appendChild(btn);
     });
   }
 
-  function registerServiceWorker() {
-    if (!('serviceWorker' in navigator)) return;
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
-      reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-            showToast('Hay una versión nueva disponible.', 'Actualizar', () => {
-              let reloaded = false;
-              const doReload = () => { if (!reloaded) { reloaded = true; window.location.reload(); } };
-              navigator.serviceWorker.addEventListener('controllerchange', doReload, { once: true });
-              nw.postMessage({ type: 'SKIP_WAITING' });
-              setTimeout(doReload, 1500);
-            }, 10000);
-          }
-        });
-      });
-    }).catch(() => {});
+  function syncAudioButtons() {
+    const st = AudioEng.getState();
+    const playing = st.isSynthPlaying || st.isTrackPlaying;
+    els.btnAudioQuick.setAttribute('aria-pressed', String(playing));
+    els.audioQuickLabel.textContent = playing ? 'Pausar' : 'Música';
+    els.btnBreezeToggle.setAttribute('aria-pressed', String(st.isBreezeOn));
+    els.btnBreezeToggle.textContent = st.isBreezeOn ? 'Brisa natural: On' : 'Brisa natural: Off';
   }
 
+  function syncTrackRowHighlight() {
+    const activeId = AudioEng.getState().activeTrackId;
+    els.trackList.querySelectorAll('.track-row').forEach((row) => {
+      row.classList.toggle('is-active', Boolean(activeId && row.dataset.trackId === activeId));
+    });
+  }
+
+  function renderTrackList() {
+    els.trackList.replaceChildren();
+    if (!state.tracks.length) {
+      els.trackPlayerBar.hidden = true;
+      const empty = document.createElement('div');
+      empty.className = 'empty-box';
+      empty.textContent = 'Sin canciones subidas todavía. Pulsa "+ Agregar canción" arriba cuando quieras sumar tus pistas.';
+      els.trackList.appendChild(empty);
+      return;
+    }
+
+    const activeId = AudioEng.getState().activeTrackId;
+    state.tracks.forEach((t) => {
+      const row = document.createElement('div');
+      row.className = 'track-row' + (t.id === activeId ? ' is-active' : '');
+      row.dataset.trackId = t.id;
+      row.setAttribute('role', 'listitem');
+
+      const info = document.createElement('div');
+      info.className = 'track-row-info';
+      const st = document.createElement('strong');
+      st.textContent = t.name || 'Canción';
+      const sm = document.createElement('small');
+      sm.textContent = t.volatile ? 'Solo en esta sesión (memoria llena)' : (t.source === 'bundle' ? 'Incluida' : 'Guardada en tu teléfono');
+      info.appendChild(st);
+      info.appendChild(sm);
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'btn btn-primary btn-sm';
+      playBtn.textContent = '▶';
+      playBtn.setAttribute('aria-label', `Reproducir ${t.name || 'canción'}`);
+      playBtn.addEventListener('click', async () => {
+        els.trackPlayerBar.hidden = false;
+        els.trackCurrentTitle.textContent = t.name || 'Canción';
+        const res = await AudioEng.playTrack(t);
+        if (!res.ok && !res.cancelled) {
+          showToast(res.error || 'No se pudo reproducir la pista.');
+        }
+        syncAudioButtons();
+        syncTrackRowHighlight();
+      });
+
+      row.appendChild(info);
+      row.appendChild(playBtn);
+
+      if (t.source !== 'bundle') {
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'btn btn-ghost btn-sm';
+        rmBtn.textContent = 'Quitar';
+        rmBtn.addEventListener('click', async () => {
+          AudioEng.clearActiveTrack(t.id);
+          await Storage.deleteTrack(t.id);
+          await loadMedia();
+          syncAudioButtons();
+          showToast('Canción eliminada.');
+        });
+        row.appendChild(rmBtn);
+      }
+      els.trackList.appendChild(row);
+    });
+  }
+
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  /* ---------- Carta de Raed (Modal accesible) ---------- */
+  function renderLetterModalContent() {
+    els.letterBodyHost.replaceChildren();
+    Data.RAED_LETTER.paragraphs.forEach((txt) => {
+      const p = document.createElement('p');
+      p.textContent = txt;
+      els.letterBodyHost.appendChild(p);
+    });
+    els.letterSignature.textContent = Data.RAED_LETTER.signature;
+  }
+
+  function openLetterModal(triggerEl) {
+    stopRitual(false);
+    hideToast();
+    state.lastFocusedBeforeModal = triggerEl || document.activeElement;
+    document.body.classList.add('modal-open');
+    els.letterModal.hidden = false;
+    setBackgroundInert(true);
+    setTimeout(() => { if (els.btnCloseLetter) els.btnCloseLetter.focus(); }, 30);
+  }
+
+  function closeLetterModal() {
+    if (els.letterModal.hidden) return;
+    els.letterModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    setBackgroundInert(false);
+    Speech.stop();
+    if (state.lastFocusedBeforeModal && typeof state.lastFocusedBeforeModal.focus === 'function') {
+      try { state.lastFocusedBeforeModal.focus(); } catch (_err) {}
+    }
+    state.lastFocusedBeforeModal = null;
+  }
+
+  /* ---------- Eventos ---------- */
   function bindEvents() {
+    // Portada
     els.btnOpenGift.addEventListener('click', () => {
-      els.openingOverlay.classList.add('is-hidden');
+      els.openingOverlay.classList.add('is-closing');
       setBackgroundInert(false);
-      AudioEng.startSynth('porcelana');
-      updateAudioUI();
-      renderSoundscapes();
-      window.dispatchEvent(new Event('resize'));
-      Origami3D.burstAt(window.innerWidth / 2, window.innerHeight * 0.42, 24);
+      AudioEng.startSynth(AudioEng.getState().soundscapeId);
+      syncAudioButtons();
+      Vitality.triggerCenter('¡Bienvenida a tu espacio vivo, hermanita Mile!');
     });
     els.btnOpenSilent.addEventListener('click', () => {
-      els.openingOverlay.classList.add('is-hidden');
+      els.openingOverlay.classList.add('is-closing');
       setBackgroundInert(false);
-      window.dispatchEvent(new Event('resize'));
+      Vitality.triggerCenter('Toca la luz cuando quieras un impulso de motivación');
     });
     els.btnReopenCover.addEventListener('click', () => {
-      els.openingOverlay.classList.remove('is-hidden');
+      els.openingOverlay.classList.remove('is-closing');
       setBackgroundInert(true);
-      setTimeout(() => els.btnOpenGift.focus(), 20);
     });
 
+    // Barra superior y audio
     els.btnAudioQuick.addEventListener('click', () => {
-      const a = AudioEng.getState();
-      if (a.isSynthPlaying || a.isTrackPlaying || a.isBreezeOn) AudioEng.stopAll();
-      else AudioEng.startSynth(a.soundscapeId);
-      updateAudioUI();
-      renderSoundscapes();
-      syncActiveTrackRowHighlight(a.activeTrackId, AudioEng.getState().isTrackPlaying);
+      const st = AudioEng.getState();
+      if (st.isSynthPlaying) AudioEng.stopSynth();
+      else if (st.isTrackPlaying) AudioEng.pauseTrack(true);
+      else AudioEng.startSynth(st.soundscapeId);
+      syncAudioButtons();
     });
     els.btnAudioDrawer.addEventListener('click', () => {
       const open = els.audioDrawer.hidden;
       els.audioDrawer.hidden = !open;
       els.btnAudioDrawer.setAttribute('aria-expanded', String(open));
-      if (open) {
-        renderSoundscapes();
-        if (window.scrollY > 40) els.audioDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      if (open) els.audioDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     els.btnCloseAudioDrawer.addEventListener('click', () => {
       els.audioDrawer.hidden = true;
       els.btnAudioDrawer.setAttribute('aria-expanded', 'false');
     });
-    els.btnContrastToggle.addEventListener('click', () => {
-      state.highContrast = !state.highContrast;
-      applyContrast();
-      savePrefs();
+    els.btnBreezeToggle.addEventListener('click', () => {
+      AudioEng.setBreeze(!AudioEng.getState().isBreezeOn);
+      syncAudioButtons();
     });
-    els.btnOpenLetter.addEventListener('click', openLetterModal);
-    els.btnOpenLetterCard.addEventListener('click', openLetterModal);
-    els.btnOpenLetterRecuerdo.addEventListener('click', openLetterModal);
-
-    els.btnInstallApp.addEventListener('click', async () => {
-      if (!state.deferredInstallPrompt) return;
-      state.deferredInstallPrompt.prompt();
-      try { await state.deferredInstallPrompt.userChoice; } catch (_err) {}
-      state.deferredInstallPrompt = null;
-      els.btnInstallApp.hidden = true;
-    });
-    els.btnInstallCard.addEventListener('click', () => {
-      if (state.deferredInstallPrompt) els.btnInstallApp.click();
-      else showToast('En Chrome/Safari: menú compartir → “Añadir a pantalla de inicio”.', null, null, 5200);
-    });
-
-    els.btnBreezeToggle.addEventListener('click', () => { AudioEng.setBreeze(!AudioEng.getState().isBreezeOn); updateAudioUI(); });
     els.volumeSlider.addEventListener('input', (e) => AudioEng.setVolume(e.target.value));
     els.btnStopAllAudio.addEventListener('click', () => {
-      AudioEng.stopAll(); Speech.stop(); updateAudioUI(); renderSoundscapes(); syncActiveTrackRowHighlight(null, false);
+      AudioEng.stopAll();
+      Speech.stop();
+      syncAudioButtons();
     });
-    els.btnTrackPlayPause.addEventListener('click', async () => {
-      const a = AudioEng.getState();
-      if (a.isTrackPlaying) { AudioEng.pauseTrack(true); els.btnTrackPlayPause.textContent = 'Reproducir'; }
-      else {
-        const tr = state.tracks.find((x) => x.id === a.activeTrackId);
-        if (tr) {
-          const res = await AudioEng.playTrack(tr);
-          if (res.ok) els.btnTrackPlayPause.textContent = 'Pausar';
-          else if (!res.cancelled) showToast(res.error || 'No se pudo reanudar.');
-        }
+
+    els.btnTrackPlayPause.addEventListener('click', () => {
+      const st = AudioEng.getState();
+      if (st.isTrackPlaying) {
+        AudioEng.pauseTrack(true);
+      } else if (st.activeTrackId) {
+        const tr = state.tracks.find((x) => x.id === st.activeTrackId);
+        if (tr) AudioEng.playTrack(tr);
       }
-      updateAudioUI();
+      syncAudioButtons();
     });
     els.trackSeekSlider.addEventListener('pointerdown', () => { state.isSeekingTrack = true; });
     els.trackSeekSlider.addEventListener('pointerup', () => { state.isSeekingTrack = false; });
-    els.trackSeekSlider.addEventListener('change', (e) => { AudioEng.seekTrack(Number(e.target.value)); state.isSeekingTrack = false; });
+    els.trackSeekSlider.addEventListener('input', (e) => AudioEng.seekTrack(Number(e.target.value)));
+    els.trackSeekSlider.addEventListener('change', (e) => {
+      state.isSeekingTrack = false;
+      AudioEng.seekTrack(Number(e.target.value));
+    });
+
     els.trackFileInput.addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (!Storage.isValidAudioFile(file)) { showToast('Formato no compatible. Elige MP3, M4A, WAV u OGG.'); return; }
-      if (file.size > MAX_AUDIO_BYTES) { showToast('La canción supera el límite de 25 MB para este teléfono.'); return; }
-      const cleanName = file.name.replace(/\.[^.]+$/, '');
-      const rec = { id: `track-${Date.now()}`, name: cleanName, blob: file, addedAt: Date.now() };
-      const saved = await Storage.putTrack(rec);
-      state.tracks.push(Object.assign({}, saved.record || rec, { source: 'local' }));
-      renderTrackList();
-      showToast(saved.ok ? `Canción “${cleanName}” guardada.` : `En memoria temporal (${saved.error}).`);
+      if (!Storage.isValidAudioFile(file)) {
+        showToast('Usa un archivo de audio válido (MP3, M4A, WAV, OGG o AAC).');
+        return;
+      }
+      if (file.size > MAX_AUDIO_BYTES) {
+        showToast('Esa canción supera los 25 MB permitidos.');
+        return;
+      }
+      const rec = {
+        id: `track-${Date.now()}`,
+        name: file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Mi canción',
+        blob: file,
+        source: 'local',
+        createdAt: Date.now()
+      };
+      const res = await Storage.putTrack(rec);
+      await loadMedia();
+      showToast(res.ok ? 'Canción guardada en tu espacio.' : 'Canción lista solo en esta sesión (memoria limitada).');
+    });
+
+    els.btnContrastToggle.addEventListener('click', () => {
+      state.highContrast = !state.highContrast;
+      applyContrast();
+      savePrefs();
+      showToast(state.highContrast ? 'Letra Clara (Alto Contraste) activa.' : 'Modo Bio-Luminoso estándar activo.');
+    });
+
+    els.btnOpenLetter.addEventListener('click', (e) => openLetterModal(e.currentTarget));
+    els.btnOpenLetterRecuerdo.addEventListener('click', (e) => openLetterModal(e.currentTarget));
+    els.btnCloseLetter.addEventListener('click', closeLetterModal);
+    els.btnCloseLetterBottom.addEventListener('click', closeLetterModal);
+    els.letterModal.addEventListener('click', (e) => {
+      if (e.target === els.letterModal) closeLetterModal();
+    });
+    els.btnSpeakLetter.addEventListener('click', () => {
+      const text = [Data.RAED_LETTER.title].concat(Data.RAED_LETTER.paragraphs, [Data.RAED_LETTER.signature]).join(' ');
+      Speech.speak(text);
     });
 
     // Navegación
-    document.querySelectorAll('.nav-tab').forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.view)));
-
-    // Controles 3D
-    Origami3D.setCallbacks({
-      onAutoSpinChange: syncSpinButton,
-      onAnimStateChange: syncAnimButton
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
-    els.btnSpinToggle.addEventListener('click', () => syncSpinButton(Origami3D.toggleAutoSpin()));
-    els.btnAnimateFolds.addEventListener('click', () => {
-      if (Origami3D.isAnimating()) {
-        Origami3D.stopAnimateFolding();
-        return;
-      }
-      Origami3D.animateFolding((st) => {
-        state.fold = st;
-        if (!state.visitedFolds.includes(st)) state.visitedFolds.push(st);
-        renderFold();
+
+    // Lienzo de motivación
+    els.btnTouchSoundToggle.addEventListener('click', () => {
+      state.touchSound = !state.touchSound;
+      syncTouchSoundBtn();
+      savePrefs();
+    });
+    els.btnPulseSpark.addEventListener('click', () => {
+      Vitality.triggerCenter();
+    });
+    els.btnShareLiveSpark.addEventListener('click', () => {
+      openWhatsAppShare(`✨ Impulso de hoy: “${state.liveSpark}”`);
+    });
+
+    // Hub Salud: agua + rituales
+    els.btnWaterPlus.addEventListener('click', () => adjustWater(1));
+    els.btnWaterMinus.addEventListener('click', () => adjustWater(-1));
+    els.btnWaterReset.addEventListener('click', () => {
+      ensureHealthToday();
+      const prevWater = state.health.water;
+      const prevHabitAgua = Boolean(state.health.habits.agua);
+      if (prevWater === 0 && !prevHabitAgua) return;
+      state.pendingWaterUndo = { water: prevWater, habitAgua: prevHabitAgua };
+      state.health.water = 0;
+      state.health.habits.agua = false;
+      persistHealth();
+      renderWater();
+      renderHabits();
+      showToast('Agua reiniciada.', 'Deshacer', () => {
+        if (!state.pendingWaterUndo) return;
+        state.health.water = state.pendingWaterUndo.water || 0;
+        state.health.habits.agua = Boolean(state.pendingWaterUndo.habitAgua);
+        state.pendingWaterUndo = null;
+        persistHealth();
+        renderWater();
+        renderHabits();
+        showToast('Conteo restaurado.');
+      }, 5000);
+    });
+    els.waterGoalInput.addEventListener('change', (e) => {
+      ensureHealthToday();
+      const v = Math.max(4, Math.min(16, Math.round(Number(e.target.value) || 8)));
+      state.health.waterGoal = v;
+      state.health.habits.agua = state.health.water >= v;
+      persistHealth();
+      renderWater();
+      renderHabits();
+    });
+
+    els.btnStartStopRitual.addEventListener('click', () => {
+      if (state.ritualRunning) stopRitual(false);
+      else startRitual();
+    });
+    els.btnSpeakRitual.addEventListener('click', () => {
+      const r = getActiveRitual();
+      const txt = `${r.name}. ${r.steps.map((s) => `${s.label}: ${s.prompt}`).join(' ')}`;
+      Speech.speak(txt);
+    });
+
+    // Hub IA & Monetización
+    els.aiTopicInput.addEventListener('input', updateAiPromptPreview);
+    els.btnCopyAiPrompt.addEventListener('click', async () => {
+      const ok = await copyTextSafe(buildCurrentAiPrompt());
+      showToast(ok ? 'Instrucción IA copiada. Pégala en Gemini o ChatGPT.' : 'Selecciona y copia la instrucción del recuadro.');
+    });
+    els.btnShareAiPromptWa.addEventListener('click', () => {
+      openWhatsAppShare(`Mi Prompt IA 2027:\n\n${buildCurrentAiPrompt()}`);
+    });
+
+    ['calcMaterials', 'calcHours', 'calcRate', 'calcMargin', 'calcWeekly'].forEach((id) => {
+      els[id].addEventListener('input', computeFairPrice);
+    });
+    els.btnSaveCalcProject.addEventListener('click', () => {
+      const c = computeFairPrice();
+      const topic = (els.aiTopicInput.value || '').trim() || 'Proyecto calculado';
+      addProjectItem({
+        category: 'monetizar',
+        status: 'en_progreso',
+        title: `Precio justo: ${topic}`.slice(0, 80),
+        detail: `Precio sugerido: ${formatMoney(c.suggestedPrice)} | Ganancia limpia: ${formatMoney(c.netProfit)} | Proyección mensual (${c.weekly}/sem): ${formatMoney(c.monthly)}`
       });
     });
-    els.btnReset3d.addEventListener('click', () => {
-      Origami3D.resetView();
-      syncSpinButton(true);
-    });
 
-    // Pliegues
-    els.btnPrevFold.addEventListener('click', () => goToFold(state.fold - 1));
-    els.btnNextFold.addEventListener('click', () => {
-      if (state.fold >= Data.FOLDS.length) openLetterModal();
-      else goToFold(state.fold + 1);
-    });
-    els.btnRestartFolds.addEventListener('click', () => goToFold(1));
-    els.btnSpeakFold.addEventListener('click', () => {
-      const f = Data.FOLDS.find((x) => x.id === state.fold) || Data.FOLDS[0];
-      Speech.speak(`${f.title}. ${f.body} ${f.detail}`);
-    });
-
-    // Predicción 2027
-    els.birthForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const v = validateBirthInput(els.birthDay.value, els.birthMonth.value, els.birthYear.value);
-      if (!v.ok) {
-        showToast(v.error);
-        return;
-      }
-      state.birth = { day: v.day, month: v.month, year: v.year };
-      Storage.safeJsonSet(LS_BIRTH, state.birth);
-      renderForecast(compute2027Forecast(v.day, v.month, v.year));
-      showToast('Tu Horizonte 2027 está listo.');
-    });
-    els.btnApply2027Figure.addEventListener('click', () => {
-      if (!state.forecast) return;
-      state.figureId = state.forecast.profile.figure;
-      savePrefs();
-      renderFigureGrid();
-      renderFold();
-      switchView('origami');
-      showToast(`Figura guía ${state.figureId} lista en 3D.`);
-    });
-    els.btnShare2027Wa.addEventListener('click', () => {
-      if (!state.forecast) return;
-      const fc = state.forecast;
-      openWhatsAppShare(`Mi Horizonte 2027 (${fc.zodiac.name} · Año Personal ${fc.personalNum}): ${fc.profile.title}. “${fc.profile.motto}”`);
-    });
-    els.btnUse2027OnCard.addEventListener('click', () => {
-      if (!state.forecast) return;
-      state.customQuoteText = state.forecast.profile.motto;
-      renderQuote();
-      switchView('mensajes');
-      renderCardPreview();
-      showToast('Lema 2027 aplicado a tu postal.');
-    });
-
-    // Atelier: conversor cm <-> in
-    let convLock = false;
-    els.convCm.addEventListener('input', () => {
-      if (convLock) return;
-      convLock = true;
-      const v = parseFloat(els.convCm.value);
-      els.convIn.value = Number.isFinite(v) ? (v / 2.54).toFixed(2) : '';
-      convLock = false;
-    });
-    els.convIn.addEventListener('input', () => {
-      if (convLock) return;
-      convLock = true;
-      const v = parseFloat(els.convIn.value);
-      els.convCm.value = Number.isFinite(v) ? (v * 2.54).toFixed(2) : '';
-      convLock = false;
-    });
-
-    // Atelier: ficha rápida de medidas
-    els.measureForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const client = (els.mClient.value || '').trim();
-      const fabric = (els.mFabric.value || '').trim();
-      const parts = [];
-      if (els.mBusto.value.trim()) parts.push(`Busto: ${els.mBusto.value.trim()}`);
-      if (els.mCintura.value.trim()) parts.push(`Cintura: ${els.mCintura.value.trim()}`);
-      if (els.mCadera.value.trim()) parts.push(`Cadera: ${els.mCadera.value.trim()}`);
-      if (els.mLargo.value.trim()) parts.push(`Largo: ${els.mLargo.value.trim()}`);
-      if (!client && !parts.length) { showToast('Escribe al menos el nombre de la prenda o una medida.'); return; }
-      const ach = {
-        id: `m-${Date.now()}`,
-        category: 'costura',
-        status: 'en_progreso',
-        title: client || 'Ficha de medidas',
-        detail: fabric ? `Tela: ${fabric}` : '',
-        measures: parts.join(' · '),
-        photoId: null,
-        createdAt: new Date().toISOString()
-      };
-      state.achievements.unshift(ach);
-      const res = persistAchievements();
-      if (!res.ok) {
-        state.achievements.shift();
-        renderAchievements();
-        showToast(`No se pudo guardar la ficha (${res.error}).`);
-        return;
-      }
-      ['mClient', 'mFabric', 'mBusto', 'mCintura', 'mCadera', 'mLargo'].forEach((k) => { els[k].value = ''; });
-      renderAchievements();
-      showToast('Ficha de medidas guardada en tu Vitrina.');
-    });
-
-    // Atelier: logros + foto opcional (foto persistida en IndexedDB, nunca en localStorage)
     els.achPhotoInput.addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (!file.type || !file.type.startsWith('image/')) { showToast('Elige un archivo de imagen válido.'); return; }
-      if (file.size > MAX_IMAGE_BYTES) { showToast('La imagen supera el límite de 15 MB.'); return; }
-      try {
-        state.pendingAchPhotoData = await Storage.resizeImageToDataUrl(file, 640);
-        els.achPhotoName.textContent = `Foto lista: ${file.name}`;
-      } catch (err) {
-        showToast(err && err.message ? err.message : 'Imagen no válida.');
-      }
-    });
-    els.achievementForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = (els.achTitle.value || '').trim();
-      const detail = (els.achDetail.value || '').trim();
-      if (!title && !detail) { showToast('Escribe el nombre de tu logro o creación.'); els.achTitle.focus(); return; }
-      const achId = `ach-${Date.now()}-${Math.floor(Math.random() * 999)}`;
-      let photoId = null;
-      let photoSaveNote = '';
-      if (state.pendingAchPhotoData) {
-        photoId = `achp-${achId}`;
-        const pRes = await Storage.putAchPhoto({ id: photoId, dataUrl: state.pendingAchPhotoData, addedAt: Date.now() });
-        state.achPhotosMap[photoId] = state.pendingAchPhotoData;
-        if (!pRes.ok) photoSaveNote = ` (foto temporal: ${pRes.error})`;
-      }
-      const ach = {
-        id: achId,
-        category: els.achCategory.value || 'costura',
-        status: els.achStatus.value || 'en_progreso',
-        title: title || detail.slice(0, 44),
-        detail,
-        measures: '',
-        photoId,
-        createdAt: new Date().toISOString()
-      };
-      state.achievements.unshift(ach);
-      const res = persistAchievements();
-      if (!res.ok) {
-        state.achievements.shift();
-        if (photoId) {
-          delete state.achPhotosMap[photoId];
-          await Storage.deleteAchPhoto(photoId);
-        }
-        renderAchievements();
-        showToast(`No se pudo guardar el logro (${res.error}).`);
+      if (file.size > MAX_IMAGE_BYTES) {
+        showToast('La imagen supera los 15 MB permitidos.');
         return;
       }
-      els.achTitle.value = '';
-      els.achDetail.value = '';
-      els.achPhotoName.textContent = '';
-      state.pendingAchPhotoData = null;
-      renderAchievements();
-      showToast(`Logro agregado a tu Vitrina.${photoSaveNote}`);
-    });
-
-    // Mensajes + WhatsApp + copiar + frases propias
-    els.btnNewQuote.addEventListener('click', () => {
-      if (!currentQuoteObj()) return;
-      state.customQuoteText = null;
-      state.quoteIdx += 1;
-      renderQuote();
-      if (state.view === 'mensajes') renderCardPreview();
-    });
-    els.btnShareQuoteWa.addEventListener('click', () => {
-      const q = currentQuoteObj();
-      if (!q) return;
-      openWhatsAppShare(`“${q.text}” — ${q.author || 'Atelier Mile'}`);
-    });
-    els.btnCopyQuote.addEventListener('click', async () => {
-      const q = currentQuoteObj();
-      if (!q) return;
-      const txt = `“${q.text}” — ${q.author || ''}`;
       try {
-        await navigator.clipboard.writeText(txt);
-        showToast('Mensaje copiado para pegar en WhatsApp.');
-      } catch (_err) {
-        showToast('No se pudo copiar automáticamente; mantén presionado el texto.');
+        state.pendingAchPhotoData = await Storage.resizeImageToDataUrl(file, 720);
+        els.achPhotoName.textContent = `Foto lista: ${file.name.slice(0, 26)}`;
+      } catch (err) {
+        state.pendingAchPhotoData = null;
+        els.achPhotoName.textContent = '';
+        showToast(err && err.message ? err.message : 'No se pudo procesar la foto.');
       }
     });
+
+    els.achievementForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (state.isSavingProject) return;
+      const title = (els.achTitle.value || '').trim();
+      if (!title) {
+        showToast('Escribe primero un nombre para tu proyecto o idea.');
+        els.achTitle.focus();
+        return;
+      }
+      // Consumir instantánea de foto antes del await para evitar duplicación en doble clic (DEF-07)
+      const photoSnapshot = state.pendingAchPhotoData;
+      const detailVal = els.achDetail.value;
+      const catVal = els.achCategory.value;
+      const stVal = els.achStatus.value;
+      state.pendingAchPhotoData = null;
+      els.achPhotoName.textContent = '';
+
+      const ok = await addProjectItem({
+        category: catVal,
+        status: stVal,
+        title,
+        detail: detailVal,
+        photoDataUrl: photoSnapshot
+      });
+      if (ok) {
+        els.achTitle.value = '';
+        els.achDetail.value = '';
+      } else if (photoSnapshot) {
+        state.pendingAchPhotoData = photoSnapshot;
+        els.achPhotoName.textContent = 'Foto conservada (intenta de nuevo)';
+      }
+    });
+
+    // Hub Horóscopo
+    els.btnShareTodayHoroscope.addEventListener('click', () => {
+      const h = computeDailyHoroscope(state.todaySignId);
+      const msg = `${h.sign.symbol} Horóscopo de Hoy — ${h.sign.name}\n\n${h.overview}\n• Salud: ${h.health}\n• Dinero e IA: ${h.money}\n• Afirmación: “${h.affirmation}”`;
+      openWhatsAppShare(msg);
+    });
+    els.btnSpeakTodayHoroscope.addEventListener('click', () => {
+      const h = computeDailyHoroscope(state.todaySignId);
+      Speech.speak(`Horóscopo de hoy para ${h.sign.name}. ${h.overview} En salud: ${h.health} En dinero e ideas: ${h.money} Afirmación: ${h.affirmation}`);
+    });
+    els.btnUseTodayOnCard.addEventListener('click', () => {
+      const h = computeDailyHoroscope(state.todaySignId);
+      state.customQuoteText = h.affirmation;
+      switchView('motivacion');
+      renderDailyQuote();
+      renderCardPreview();
+      showToast('Afirmación astral aplicada a tu Postal HD.');
+    });
+
+    els.birthForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const check = validateBirthInput(els.birthDay.value, els.birthMonth.value, els.birthYear.value);
+      if (!check.ok) {
+        showToast(check.error);
+        return;
+      }
+      state.birth = { day: check.day, month: check.month, year: check.year };
+      Storage.safeJsonSet(LS_BIRTH, state.birth);
+      const fc = computeForecast2027(check.day, check.month, check.year);
+      state.todaySignId = fc.zodiac.id;
+      savePrefs();
+      renderZodiacPicker();
+      renderTodayHoroscope();
+      renderForecast(fc);
+      Vitality.triggerCenter(`${fc.zodiac.name} · Año Personal ${fc.yearNum} en 2027`);
+      showToast(`Tu horizonte 2027 está listo (${fc.zodiac.name} · Año Personal ${fc.yearNum}).`);
+    });
+
+    els.btnShare2027Wa.addEventListener('click', () => {
+      if (!state.forecast) return;
+      const fc = state.forecast;
+      const msg = `✨ Mi Horizonte 2027 — ${fc.zodiac.name} · Año Personal ${fc.yearNum} (${fc.info.title})\n\n“${fc.info.motto}”\n• Salud: ${fc.info.pillars.salud}\n• IA y Monetización: ${fc.info.pillars.ia}`;
+      openWhatsAppShare(msg);
+    });
+    els.btnUse2027OnCard.addEventListener('click', () => {
+      if (!state.forecast) return;
+      state.customQuoteText = state.forecast.info.motto;
+      switchView('motivacion');
+      renderDailyQuote();
+      renderCardPreview();
+      showToast('Lema 2027 aplicado a tu Postal HD.');
+    });
+
+    // Hub Motivación & Postal
+    els.btnNewQuote.addEventListener('click', () => {
+      state.customQuoteText = null;
+      state.quoteIdx += 1;
+      renderDailyQuote();
+      renderCardPreview();
+    });
+    els.btnShareQuoteWa.addEventListener('click', () => {
+      const q = getActiveQuoteObj();
+      if (!q.text) {
+        showToast('Guarda primero una frase propia para compartirla.');
+        return;
+      }
+      openWhatsAppShare(`✨ “${q.text}” — ${q.author || 'Jamile Nova'}`);
+    });
+    els.btnCopyQuote.addEventListener('click', async () => {
+      const q = getActiveQuoteObj();
+      if (!q.text) {
+        showToast('No hay frase seleccionada para copiar.');
+        return;
+      }
+      const ok = await copyTextSafe(`“${q.text}” — ${q.author || ''}`.trim());
+      showToast(ok ? 'Frase copiada para pegar donde quieras.' : 'No se pudo copiar automáticamente.');
+    });
     els.btnSpeakQuote.addEventListener('click', () => {
-      const q = currentQuoteObj();
-      if (q) Speech.speak(q.text);
+      const q = getActiveQuoteObj();
+      if (q.text) Speech.speak(q.text);
     });
     els.btnUseQuoteOnCard.addEventListener('click', () => {
-      if (!currentQuoteObj()) return;
+      const q = getActiveQuoteObj();
+      if (!q.text) {
+        showToast('Escribe una frase primero.');
+        return;
+      }
+      state.customQuoteText = q.text;
       renderCardPreview();
-      showToast('Mensaje aplicado a la postal.');
+      showToast('Frase aplicada a la postal.');
     });
+
     els.customQuoteForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const text = (els.customQuoteInput.value || '').trim();
-      if (!text) { showToast('Escribe una frase primero.'); return; }
-      const item = { id: `cq-${Date.now()}`, cat: 'mias', text, author: 'Mi frase' };
-      state.customQuotes.unshift(item);
-      const res = persistCustomQuotes();
-      if (!res.ok) {
-        state.customQuotes.shift();
-        renderQuotePills();
-        renderQuote();
-        showToast(`No se pudo guardar la frase (${res.error}).`);
+      const txt = (els.customQuoteInput.value || '').trim();
+      if (!txt) {
+        showToast('Escribe una frase antes de guardar.');
+        return;
+      }
+      const prev = state.customQuotes.slice();
+      state.customQuotes.unshift({ id: `cq-${Date.now()}`, text: txt, author: 'Mi frase guardada' });
+      if (!persistCustomQuotes().ok) {
+        state.customQuotes = prev;
+        showToast('Espacio lleno: no se pudo guardar la frase.');
         return;
       }
       els.customQuoteInput.value = '';
       state.quoteCat = 'mias';
       state.quoteIdx = 0;
       state.customQuoteText = null;
-      renderQuotePills();
-      renderQuote();
-      if (state.view === 'mensajes') renderCardPreview();
+      savePrefs();
+      renderQuoteCategories();
+      renderDailyQuote();
+      renderCardPreview();
       showToast('Frase guardada en Mis frases.');
     });
 
-    // Postal + fotos
-    els.cardFormatPills.querySelectorAll('.pill-btn').forEach((btn) => btn.addEventListener('click', () => {
-      state.cardFormat = btn.dataset.format;
-      els.cardFormatPills.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
-      renderCardPreview();
-    }));
-    els.cardFramePills.querySelectorAll('.pill-btn').forEach((btn) => btn.addEventListener('click', () => {
-      state.cardFrame = btn.dataset.frame;
-      els.cardFramePills.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
-      renderCardPreview();
-    }));
-    els.chkIncludePhoto.addEventListener('change', (e) => { state.includePhoto = Boolean(e.target.checked); renderCardPreview(); });
-    els.btnDownloadCard.addEventListener('click', () => { CardExport.downloadCanvas(els.cardPreviewCanvas, `Postal_Jamile_Mile_${state.cardFormat}.png`); showToast('Descargando postal PNG...'); });
-    els.btnShareCard.addEventListener('click', async () => {
-      const res = await CardExport.shareOrDownload(els.cardPreviewCanvas, `Postal_Jamile_Mile_${state.cardFormat}.png`);
-      if (res.mode === 'download') showToast('Postal descargada para enviar por WhatsApp.');
+    els.cardFormatPills.querySelectorAll('[data-format]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.cardFormat = btn.dataset.format;
+        els.cardFormatPills.querySelectorAll('[data-format]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderCardPreview();
+      });
     });
+    els.cardFramePills.querySelectorAll('[data-frame]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.cardFrame = btn.dataset.frame;
+        els.cardFramePills.querySelectorAll('[data-frame]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderCardPreview();
+      });
+    });
+    els.chkIncludePhoto.addEventListener('change', (e) => {
+      state.includePhoto = Boolean(e.target.checked);
+      renderCardPreview();
+    });
+    els.btnDownloadCard.addEventListener('click', () => {
+      CardExport.downloadCanvas(els.cardPreviewCanvas, `Postal_Jamile_${state.cardFormat}.png`);
+      showToast('Postal PNG descargada.');
+    });
+    els.btnShareCard.addEventListener('click', async () => {
+      const res = await CardExport.shareOrDownload(els.cardPreviewCanvas, `Postal_Jamile_${state.cardFormat}.png`);
+      if (res.ok && res.mode === 'download') showToast('Postal PNG descargada lista para WhatsApp.');
+    });
+
     els.photoFileInput.addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (!file.type || !file.type.startsWith('image/')) { showToast('Elige un archivo de imagen válido.'); return; }
-      if (file.size > MAX_IMAGE_BYTES) { showToast('La imagen supera el límite de 15 MB.'); return; }
+      if (file.size > MAX_IMAGE_BYTES) {
+        showToast('La foto supera los 15 MB permitidos.');
+        return;
+      }
       try {
         const dataUrl = await Storage.resizeImageToDataUrl(file, 720);
-        const rec = { id: `photo-${Date.now()}`, name: file.name.replace(/\.[^.]+$/, ''), dataUrl, addedAt: Date.now() };
-        const saved = await Storage.putPhoto(rec);
-        const item = Object.assign({}, saved.record || rec, { source: 'local' });
-        state.photos.push(item);
-        state.selectedPhotoId = item.id;
+        const rec = {
+          id: `photo-${Date.now()}`,
+          name: file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Recuerdo',
+          dataUrl,
+          source: 'local',
+          createdAt: Date.now()
+        };
+        const res = await Storage.putPhoto(rec);
+        state.selectedPhotoId = rec.id;
         savePrefs();
-        renderPhotoGallery();
-        renderCardPreview();
-        showToast(saved.ok ? 'Foto añadida a tu álbum y postal.' : `En memoria temporal (${saved.error}).`);
+        await loadMedia();
+        showToast(res.ok ? 'Foto agregada al álbum.' : 'Foto lista solo en esta sesión (memoria limitada).');
       } catch (err) {
         showToast(err && err.message ? err.message : 'No se pudo cargar la foto.');
       }
     });
 
-    // Carta y teclado
-    els.btnCloseLetter.addEventListener('click', closeLetterModal);
-    els.btnCloseLetterBottom.addEventListener('click', closeLetterModal);
-    els.letterModal.addEventListener('click', (e) => { if (e.target === els.letterModal) closeLetterModal(); });
-    els.btnSpeakLetter.addEventListener('click', () => Speech.speak(`${Data.RAED_LETTER.title}. ${Data.RAED_LETTER.paragraphs.join(' ')} ${Data.RAED_LETTER.signature}`));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (!els.letterModal.hidden) { closeLetterModal(); return; }
-        if (!els.audioDrawer.hidden) { els.audioDrawer.hidden = true; els.btnAudioDrawer.setAttribute('aria-expanded', 'false'); return; }
-        if (!els.openingOverlay.classList.contains('is-hidden')) {
-          els.openingOverlay.classList.add('is-hidden'); setBackgroundInert(false);
-        }
-      } else if (!els.letterModal.hidden) trapFocus(els.letterModal, e);
-      else if (!els.openingOverlay.classList.contains('is-hidden')) trapFocus(els.openingOverlay, e);
-    });
-    document.addEventListener('pointermove', (ev) => {
-      if (ev.buttons > 0 || ev.pointerType === 'touch') Origami3D.spawnPointerSpark(ev.clientX, ev.clientY);
-    }, { passive: true });
-
+    // Instalación PWA
     window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault(); state.deferredInstallPrompt = e; els.btnInstallApp.hidden = false;
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+      els.btnInstallApp.hidden = false;
     });
+    const doInstall = async () => {
+      if (state.deferredInstallPrompt) {
+        state.deferredInstallPrompt.prompt();
+        try { await state.deferredInstallPrompt.userChoice; } catch (_err) {}
+        state.deferredInstallPrompt = null;
+        els.btnInstallApp.hidden = true;
+      } else {
+        showToast('En Android toca ⋮ → "Instalar app". En iPhone toca Compartir → "Añadir a inicio".', null, null, 5200);
+      }
+    };
+    els.btnInstallApp.addEventListener('click', doInstall);
+    els.btnInstallCard.addEventListener('click', doInstall);
 
-    AudioEng.setCallbacks({
-      onTrackProgress: (info) => {
-        if (state.isSeekingTrack || !info.duration) return;
-        els.trackSeekSlider.value = String(Math.max(0, Math.min(100, (info.currentTime / info.duration) * 100)));
-        els.trackTimeLabel.textContent = `${formatTime(info.currentTime)} / ${formatTime(info.duration)}`;
-      },
-      onTrackStateChange: (info) => {
-        syncActiveTrackRowHighlight(info.id, info.playing);
-        els.btnTrackPlayPause.textContent = info.playing ? 'Pausar' : 'Reproducir';
-        updateAudioUI();
+    // Teclado global + bfcache
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLetterModal();
+        if (!els.openingOverlay.classList.contains('is-closing')) {
+          els.openingOverlay.classList.add('is-closing');
+          setBackgroundInert(false);
+        }
       }
     });
-
-    window.addEventListener('pagehide', (e) => {
-      if (e.persisted) { Origami3D.pauseLoop(); AudioEng.pauseForBfcache(); }
+    window.addEventListener('pagehide', () => {
+      stopRitual(false);
+      flushPendingDeletePhoto();
+      AudioEng.pauseForBfcache();
     });
     window.addEventListener('pageshow', (e) => {
-      if (e.persisted) { Origami3D.resumeLoop(); AudioEng.resumeAfterBfcache(); }
+      if (e && e.persisted) {
+        AudioEng.resumeAfterBfcache();
+        syncAudioButtons();
+        renderSoundscapeGrid();
+      }
     });
   }
 
-  /* Exponer cálculo 2027 para pruebas deterministas */
-  window.MileForecast = { compute2027Forecast, validateBirthInput, reduceTo1to9, getZodiac };
+  function showSwUpdateToast(worker) {
+    if (!worker) return;
+    showToast('Nueva versión lista', 'Actualizar', () => {
+      let reloaded = false;
+      const go = () => { if (!reloaded) { reloaded = true; window.location.reload(); } };
+      navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+      worker.postMessage({ type: 'SKIP_WAITING' });
+      setTimeout(go, 1400);
+    }, 7000);
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        showSwUpdateToast(reg.waiting);
+      }
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener('statechange', () => {
+          if (w.state === 'installed' && navigator.serviceWorker.controller) {
+            showSwUpdateToast(w);
+          }
+        });
+      });
+    }).catch(() => {});
+  }
 
   function init() {
     cacheElements();
+    loadGoogleFontsAsync();
     loadPrefs();
+    loadHealth();
     loadAchievements();
     loadCustomQuotes();
-    Origami3D.init(els.porcelainCanvas, els.origami3dCanvas);
-    renderFigureGrid();
-    renderFold();
-    renderAchFilters();
-    renderAchievements();
-    renderQuotePills();
-    renderQuote();
-    renderSoundscapes();
+    renderLetterModalContent();
 
-    const savedBirth = Storage.safeJsonGet(LS_BIRTH, null);
-    if (savedBirth && typeof savedBirth === 'object') {
-      const vb = validateBirthInput(savedBirth.day, savedBirth.month, savedBirth.year === undefined ? '' : savedBirth.year);
-      if (vb.ok) {
-        els.birthDay.value = String(vb.day);
-        els.birthMonth.value = String(vb.month);
-        if (vb.year !== null) els.birthYear.value = String(vb.year);
-        renderForecast(compute2027Forecast(vb.day, vb.month, vb.year));
+    Vitality.init({
+      bgCanvas: els.auraBgCanvas,
+      stageCanvas: els.vitalityCanvas,
+      onPhrase: (phrase) => {
+        state.liveSpark = phrase;
+        if (els.liveMotivationText) els.liveMotivationText.textContent = phrase;
       }
-    }
+    });
+    Vitality.setMode(state.canvasMode);
+    syncTouchSoundBtn();
+    renderCanvasModePills();
 
-    bindEvents();
+    AudioEng.setCallbacks({
+      onTrackProgress: (prog) => {
+        els.trackTimeLabel.textContent = `${formatTime(prog.currentTime)} / ${formatTime(prog.duration)}`;
+        if (!state.isSeekingTrack && prog.duration > 0) {
+          els.trackSeekSlider.value = String((prog.currentTime / prog.duration) * 100);
+        }
+      },
+      onTrackStateChange: (info) => {
+        els.btnTrackPlayPause.textContent = info.playing ? 'Pausar' : 'Reproducir';
+        if (info.name) els.trackCurrentTitle.textContent = info.name;
+        syncAudioButtons();
+        syncTrackRowHighlight();
+      }
+    });
+
+    loadSavedBirth();
+    renderWater();
+    renderHabits();
+    renderRitualSelector();
+    renderRitualIdle();
+    renderHealthTipFilters();
+    renderHealthTips();
+    renderAiGoalPills();
+    updateAiPromptPreview();
+    computeFairPrice();
+    renderMonetizeFilters();
+    renderMonetizeRoutes();
+    renderAiRadar();
+    renderAchStats();
+    renderAchFilterPills();
+    renderAchievements();
+    renderZodiacPicker();
+    renderTodayHoroscope();
+    renderQuoteCategories();
+    renderDailyQuote();
+    renderSoundscapeGrid();
+    syncAudioButtons();
+
     setBackgroundInert(true);
-    setTimeout(() => {
-      if (els.btnOpenGift && !els.openingOverlay.classList.contains('is-hidden')) els.btnOpenGift.focus();
-    }, 30);
+    bindEvents();
+    loadMedia();
     registerServiceWorker();
-    loadGoogleFontsAsync();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => { if (state.view === 'mensajes') renderCardPreview(); }).catch(() => {});
-    }
-    loadMedia().then(() => renderCardPreview());
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();

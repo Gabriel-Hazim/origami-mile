@@ -1,14 +1,14 @@
 {
-  "name": "JAMILE · Atelier de Origami 3D y Porcelana",
-  "short_name": "Atelier Mile",
-  "description": "Atelier de Origami 3D, Porcelana Kintsugi y Costura de tu hermano Raed para Jamile (mi hermanita Mile): figuras 3D plegables, horizonte 2027, vitrina de logros y mensajes para WhatsApp.",
+  "name": "JAMILE NOVA · Salud, IA y Horizonte 2027",
+  "short_name": "Jamile Nova",
+  "description": "Espacio moderno de salud activa, nuevas tecnologías de IA, rutas fáciles para monetizar, horóscopo vivo 2027 y motivación al instante, de tu hermano Raed para Jamile (mi hermanita Mile).",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F9F4EC",
-  "theme_color": "#F9F4EC",
+  "background_color": "#EFF8F5",
+  "theme_color": "#EFF8F5",
   "icons": [
     {
       "src": "./assets/icon-192.png",
