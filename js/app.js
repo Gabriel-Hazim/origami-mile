@@ -1952,7 +1952,7 @@
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then((reg) => {
       if (reg.waiting && navigator.serviceWorker.controller) {
         showSwUpdateToast(reg.waiting);
       }

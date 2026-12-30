@@ -1,6 +1,6 @@
 /* Service Worker — JAMILE NOVA · Salud, IA y Horizonte 2027 */
 const BASE_VERSION = 'v3.0.0';
-const APP_HASH = '9191f346a1';
+const APP_HASH = '159195f013';
 const MEDIA_HASH = 'e3b0c44298';
 const CACHE_NAME = `jamile-nova-${BASE_VERSION}-${APP_HASH}-${MEDIA_HASH}`;
 // Prefijos propios exclusivos de esta app (jamás tocar cachés de repos vecinos en el mismo origen)
@@ -53,6 +53,7 @@ self.addEventListener('install', (event) => {
         // Medios opcionales no rompen el arranque offline
       }
     }
+    await self.skipWaiting();
   })());
 });
 
