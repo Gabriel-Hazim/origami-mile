@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#EFF8F5" />
-  <meta name="color-scheme" content="light" />
-  <meta name="description" content="Espacio moderno de salud activa, nuevas tecnologías de IA, formas fáciles de monetizar, horóscopo diario y horizonte 2027 creado por tu hermano Raed para Jamile (mi hermanita Mile)." />
+  <meta name="theme-color" content="#051A20" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="description" content="Espacio bio-luminoso de salud activa, IA fácil para monetizar, horóscopo vivo 2027 y motivación al tocar creado por tu hermano Raed para Jamile (mi hermanita Mile)." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="JAMILE NOVA · Salud, IA y Horizonte 2027" />
-  <meta property="og:description" content="De tu hermano Raed para mi hermanita Mile. Salud y vitalidad diaria, IA fácil para monetizar, horóscopo vivo 2027 y motivación al tocar." />
+  <meta property="og:description" content="De tu hermano Raed para mi hermanita Mile. Toca la luz para despertar motivación, cuida tu salud, monetiza fácil con IA y consulta tu horóscopo 2027." />
   <meta property="og:url" content="https://gabriel-hazim.github.io/origami-mile/" />
   <meta property="og:image" content="https://gabriel-hazim.github.io/origami-mile/assets/og-preview.png" />
   <meta property="og:image:width" content="1200" />
@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://gabriel-hazim.github.io/origami-mile/assets/og-preview.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Jamile Nova" />
   <title>JAMILE NOVA · Salud, IA y Horizonte 2027 — Para mi hermanita Mile</title>
   <link rel="manifest" href="./manifest.json" />
@@ -37,10 +37,11 @@
 <body>
   <a href="#mainContent" class="skip-link">Saltar al contenido</a>
 
-  <!-- Halo Bio-Luminoso de fondo -->
+  <!-- Universo Bio-Luminoso GPU WebGL a pantalla completa -->
   <canvas id="auraBgCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
 
-  <!-- Portada Cápsula Bio-Luminosa 2027 -->
+  <!-- Portada Bio-Luminosa 2027 -->
   <div id="openingOverlay" class="opening-overlay" role="dialog" aria-modal="true" aria-labelledby="openingTitle">
     <div class="opening-capsule">
       <div class="bio-emblem" aria-hidden="true">
@@ -48,15 +49,15 @@
         <span class="bio-ring ring-inner"></span>
         <span class="bio-core">JM</span>
       </div>
-      <p class="eyebrow opening-eyebrow">Salud · IA · Futuro · Horóscopo 2027</p>
+      <p class="eyebrow opening-eyebrow">Salud · IA Fácil · Horóscopo 2027</p>
       <h1 id="openingTitle" class="opening-title">JAMILE NOVA</h1>
       <p class="opening-subtitle">Mi hermanita Mile · Vitalidad, Mente Activa y Futuro</p>
       <p class="opening-desc">
-        Un centro moderno creado solo para ti: toca la luz para despertar frases de motivación al instante, cuida tu energía diaria, descubre cómo monetizar fácil con IA y consulta tu horóscopo vivo 2027.
+        Un espacio vivo y sencillo creado solo para ti: toca la luz para transformar los colores y recibir motivación al instante, cuida tu salud diaria, descubre cómo ganar dinero fácil con IA y mira tu horóscopo 2027.
       </p>
       <div class="opening-actions">
         <button id="btnOpenGift" class="btn btn-primary btn-lg" type="button">
-          <span>Entrar a mi Espacio</span>
+          <span>✦ Entrar a mi Espacio</span>
         </button>
         <button id="btnOpenSilent" class="btn btn-ghost" type="button">
           Entrar en silencio
@@ -66,7 +67,22 @@
     </div>
   </div>
 
-  <!-- Barra Cápsula Superior -->
+  <!-- Controles flotantes del Modo Pantalla Viva (interactivo a pantalla completa) -->
+  <div id="zenOverlay" class="zen-overlay" aria-live="polite" hidden>
+    <div class="zen-top-bar">
+      <span class="zen-badge">✦ Pantalla Viva · Toca o desliza donde quieras</span>
+      <button id="btnExitZen" class="btn btn-primary btn-sm" type="button">Volver al inicio</button>
+    </div>
+    <div class="zen-bottom-pill">
+      <p id="zenQuoteText" class="zen-quote-text">Tu energía hoy vale oro: toca cualquier punto para cambiar la luz.</p>
+      <div class="zen-bottom-actions">
+        <button id="btnZenNextSpark" class="btn btn-outline btn-sm" type="button">✦ Otra frase</button>
+        <button id="btnZenShareWa" class="btn btn-primary btn-sm" type="button">WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra Superior Limpia -->
   <header class="topbar" id="topbar">
     <button id="btnReopenCover" class="brand" type="button" title="Volver a la portada">
       <span class="brand-mark" aria-hidden="true">JM</span>
@@ -81,11 +97,15 @@
         <span class="chip-icon" aria-hidden="true">♪</span>
         <span class="chip-label" id="audioQuickLabel">Música</span>
       </button>
-      <button id="btnAudioDrawer" class="chip-btn" type="button" aria-expanded="false" aria-controls="audioDrawer">
+      <button id="btnAudioDrawer" class="chip-btn" type="button" aria-expanded="false" aria-controls="audioDrawer" title="Elegir sonido o subir tus canciones">
         <span class="chip-label">Sonidos</span>
       </button>
-      <button id="btnContrastToggle" class="chip-btn" type="button" aria-pressed="false">
-        <span class="chip-label">Letra Clara</span>
+      <button id="btnZenMode" class="chip-btn" type="button" aria-pressed="false" title="Pantalla completa interactiva">
+        <span class="chip-icon" aria-hidden="true">✦</span>
+        <span class="chip-label">Viva</span>
+      </button>
+      <button id="btnContrastToggle" class="chip-btn" type="button" aria-pressed="false" title="Cambiar a modo claro de lectura">
+        <span class="chip-label" id="contrastToggleLabel">Modo Claro</span>
       </button>
       <button id="btnOpenLetter" class="chip-btn chip-btn-accent" type="button" aria-haspopup="dialog">
         <span class="chip-label">Carta</span>
@@ -101,8 +121,8 @@
     <div class="audio-drawer-inner">
       <div class="drawer-head">
         <div>
-          <p class="eyebrow">Bienestar sonoro y pistas</p>
-          <h2 class="drawer-title">Sonidos para tu día</h2>
+          <p class="eyebrow">Bienestar sonoro</p>
+          <h2 class="drawer-title">Sonidos y música para tu día</h2>
         </div>
         <button id="btnCloseAudioDrawer" class="btn btn-ghost btn-sm" type="button">Cerrar</button>
       </div>
@@ -123,8 +143,8 @@
       <div class="extra-tracks-box">
         <div class="extra-head">
           <div>
-            <h3>Música extra</h3>
-            <p class="muted-sm">Agrega tus canciones MP3, M4A o WAV (máx. 25 MB).</p>
+            <h3>Tus canciones</h3>
+            <p class="muted-sm">Sube cualquier canción MP3, M4A o WAV desde tu teléfono (máx. 25 MB).</p>
           </div>
           <label class="btn btn-outline btn-sm file-btn" for="trackFileInput">
             + Agregar canción
@@ -148,51 +168,63 @@
     </div>
   </section>
 
-  <!-- Navegación Bento de 4 Hubs -->
+  <!-- Navegación Principal de 4 Secciones Claras -->
   <nav class="main-nav" aria-label="Secciones principales">
-    <button class="nav-tab is-active" type="button" data-view="salud" aria-current="page">Salud</button>
-    <button class="nav-tab" type="button" data-view="ia">IA &amp; Dinero</button>
-    <button class="nav-tab" type="button" data-view="horoscopo">Horóscopo</button>
-    <button class="nav-tab" type="button" data-view="motivacion">Motivación</button>
+    <button class="nav-tab is-active" type="button" data-view="salud" aria-current="page">
+      <span class="nav-ico" aria-hidden="true">♥</span>
+      <span class="nav-lbl">Salud</span>
+    </button>
+    <button class="nav-tab" type="button" data-view="ia">
+      <span class="nav-ico" aria-hidden="true">✦</span>
+      <span class="nav-lbl">IA Fácil</span>
+    </button>
+    <button class="nav-tab" type="button" data-view="horoscopo">
+      <span class="nav-ico" aria-hidden="true">☽</span>
+      <span class="nav-lbl">Horóscopo</span>
+    </button>
+    <button class="nav-tab" type="button" data-view="motivacion">
+      <span class="nav-ico" aria-hidden="true">★</span>
+      <span class="nav-lbl">Mensajes</span>
+    </button>
   </nav>
 
   <main id="mainContent" class="main-content">
-    <!-- LIENZO INTERACTIVO DE MOTIVACIÓN AL CLIC (siempre a mano arriba) -->
-    <section class="bento-card vitality-hero" aria-label="Lienzo vivo de motivación al tocar">
+    <!-- ESCENARIO ABIERTO INTERACTIVO: TOCA LA LUZ -->
+    <section class="vitality-hero" aria-label="Espacio interactivo de luz y motivación al tocar">
       <div class="vitality-head">
         <div>
-          <p class="eyebrow" id="vitalityGreeting">Tu impulso vivo de hoy</p>
-          <h2 class="vitality-title">Toca la luz para recibir motivación</h2>
+          <p class="eyebrow" id="vitalityGreeting">Tu espacio vivo de hoy</p>
+          <h2 class="vitality-title">Toca la luz para despertar motivación</h2>
         </div>
         <div class="vitality-head-actions">
-          <button id="btnTouchSoundToggle" class="pill-btn is-active" type="button" aria-pressed="true">Chispa sonora: On</button>
-          <button id="btnPulseSpark" class="btn btn-primary btn-sm" type="button">✦ Impulso ahora</button>
+          <button id="btnTouchSoundToggle" class="pill-btn is-active" type="button" aria-pressed="true" title="Activar o apagar el sonido suave al tocar">♪ Sonido: On</button>
+          <button id="btnPulseSpark" class="btn btn-primary btn-sm" type="button">✦ Otra frase</button>
         </div>
       </div>
 
       <div class="vitality-canvas-shell">
-        <canvas id="vitalityCanvas" tabindex="0" role="button" aria-label="Lienzo interactivo de motivación. Haz clic, toca o pulsa Enter para soltar una frase de motivación."></canvas>
-        <div class="vitality-hint-badge" aria-hidden="true">Haz clic o toca en cualquier punto</div>
+        <canvas id="vitalityCanvas" tabindex="0" role="button" aria-label="Luz interactiva de motivación. Toca, desliza o pulsa Enter para transformar los colores y recibir una frase motivadora."></canvas>
+        <div class="vitality-hint-badge" aria-hidden="true">✦ Toca aquí — cada toque transforma los colores y la luz</div>
       </div>
 
       <div class="live-spark-bar" aria-live="polite">
         <span class="spark-dot" aria-hidden="true"></span>
-        <p id="liveMotivationText" class="live-spark-text">Tu energía hoy vale oro: toca el lienzo y suelta una nueva frase.</p>
-        <button id="btnShareLiveSpark" class="btn btn-ghost btn-sm" type="button">WhatsApp</button>
+        <p id="liveMotivationText" class="live-spark-text">Tu energía hoy vale oro: toca la luz y recibe un nuevo impulso.</p>
+        <button id="btnShareLiveSpark" class="btn btn-outline btn-sm" type="button">WhatsApp</button>
       </div>
 
-      <div id="canvasModePills" class="pill-group" role="group" aria-label="Ambiente visual interactivo"></div>
+      <div id="canvasModePills" class="pill-group hero-mode-pills" role="group" aria-label="Elegir energía visual"></div>
     </section>
 
     <!-- HUB 1: SALUD & VITALIDAD ACTIVA -->
-    <section id="view-salud" class="view is-active" aria-label="Salud y bienestar integral">
+    <section id="view-salud" class="view is-active" aria-label="Salud y bienestar diario">
       <div class="bento-two-col">
-        <!-- Hidratación Inteligente -->
+        <!-- Hidratación en 1 toque -->
         <article class="bento-card health-water-card">
           <div class="card-head-row">
             <div>
-              <p class="eyebrow">Energía diaria</p>
-              <h2 class="section-title">Hidratación de Hoy</h2>
+              <p class="eyebrow">Cuidado diario</p>
+              <h2 class="section-title">Agua de Hoy</h2>
             </div>
             <span id="waterPctBadge" class="pill-badge pill-badge-emerald">0%</span>
           </div>
@@ -208,27 +240,32 @@
           <p id="waterStatusMsg" class="muted-sm">Un vaso ahora despeja la mente y cuida tus articulaciones.</p>
 
           <div class="inline-actions">
+            <button id="btnWaterPlus" class="btn btn-primary" type="button">+1 vaso de agua</button>
             <button id="btnWaterMinus" class="btn btn-ghost btn-sm" type="button">-1</button>
-            <button id="btnWaterPlus" class="btn btn-primary btn-sm" type="button">+1 vaso de agua</button>
             <button id="btnWaterReset" class="btn btn-ghost btn-sm" type="button">Reiniciar</button>
           </div>
 
-          <label class="goal-inline" for="waterGoalInput">
-            <span>Meta diaria (vasos):</span>
-            <input id="waterGoalInput" type="number" min="4" max="16" step="1" value="8" />
-          </label>
+          <details id="waterGoalDetails" class="more-opts">
+            <summary id="waterGoalSummary">Cambiar meta diaria de vasos</summary>
+            <div class="more-opts-body">
+              <label class="goal-inline" for="waterGoalInput">
+                <span>Meta diaria (vasos):</span>
+                <input id="waterGoalInput" type="number" min="4" max="16" step="1" value="8" />
+              </label>
+            </div>
+          </details>
         </article>
 
-        <!-- 4 Hábitos de Vitalidad -->
+        <!-- 4 Hábitos simples del día -->
         <article class="bento-card health-habits-card">
           <div class="card-head-row">
             <div>
-              <p class="eyebrow">Check-in personal</p>
-              <h2 class="section-title">Vitalidad del Día</h2>
+              <p class="eyebrow">Un toque por logro</p>
+              <h2 class="section-title">Mis 4 Pasos de Bienestar</h2>
             </div>
             <span id="vitalityScoreBadge" class="pill-badge pill-badge-coral">0% · 0/4</span>
           </div>
-          <p class="muted-sm">Marca tus pequeños logros de bienestar hoy. Se reinician solos cada mañana.</p>
+          <p class="muted-sm">Toca cada botón cuando lo cumplas hoy. Mañana se reinician solos.</p>
           <div id="healthHabitsList" class="habits-grid" role="group" aria-label="Hábitos diarios de salud"></div>
           <div class="progress-rail" aria-hidden="true">
             <div id="habitsProgressFill" class="progress-fill progress-fill-coral"></div>
@@ -236,17 +273,17 @@
         </article>
       </div>
 
-      <!-- Entrenador de Rituales Rápidos de Salud -->
+      <!-- Pausa Guiada de 1 Minuto -->
       <article class="bento-card ritual-card">
         <div class="card-head-row">
           <div>
-            <p class="eyebrow">Pausas guiadas y seguras</p>
-            <h2 class="section-title">Rituales de Salud en 1 Minuto</h2>
+            <p class="eyebrow">Para soltar el estrés</p>
+            <h2 class="section-title">Pausa de Salud en 1 Minuto</h2>
           </div>
           <span id="ritualTimerBadge" class="pill-badge pill-badge-teal">Listo · 60 s</span>
         </div>
 
-        <div id="ritualSelector" class="ritual-grid" role="group" aria-label="Elegir ritual de salud"></div>
+        <div id="ritualSelector" class="ritual-grid" role="group" aria-label="Elegir pausa de salud"></div>
 
         <div class="ritual-stage-box">
           <div class="ritual-stage-info">
@@ -267,43 +304,46 @@
         </div>
 
         <div class="inline-actions">
-          <button id="btnStartStopRitual" class="btn btn-primary btn-sm" type="button">Iniciar ritual</button>
+          <button id="btnStartStopRitual" class="btn btn-primary" type="button">Iniciar pausa</button>
           <button id="btnSpeakRitual" class="btn btn-outline btn-sm" type="button">Escuchar guía</button>
         </div>
       </article>
 
-      <!-- 12 Cápsulas Modernas de Salud -->
+      <!-- Consejos Prácticos de Salud (4 visibles, expandibles a 12) -->
       <article class="bento-card tips-card">
         <div class="card-head-row">
           <div>
-            <p class="eyebrow">Bienestar real y actualizado</p>
-            <h2 class="section-title">Cápsulas de Salud y Longevidad</h2>
+            <p class="eyebrow">Bienestar práctico</p>
+            <h2 class="section-title">Consejos de Salud y Energía</h2>
           </div>
         </div>
         <div id="healthTipFilterPills" class="pill-group" role="group" aria-label="Filtrar consejos de salud"></div>
         <div id="healthTipsGrid" class="tips-grid"></div>
+        <div class="section-expand-row">
+          <button id="btnToggleAllTips" class="btn btn-outline btn-sm" type="button">Ver los 12 consejos</button>
+        </div>
       </article>
     </section>
 
-    <!-- HUB 2: NUEVAS TECNOLOGÍAS DE IA & MONETIZACIÓN FÁCIL -->
-    <section id="view-ia" class="view" aria-label="Nuevas tecnologías de IA y formas fáciles de monetizar" hidden>
+    <!-- HUB 2: IA FÁCIL & GANAR DINERO -->
+    <section id="view-ia" class="view" aria-label="IA fácil y maneras prácticas de monetizar" hidden>
       <div class="bento-two-col">
-        <!-- Generador de Super-Prompts IA 1-Clic -->
+        <!-- Asistente IA en 2 pasos súper obvios -->
         <article class="bento-card ai-studio-card">
           <div class="card-head-row">
             <div>
-              <p class="eyebrow">Estudio IA 2027 · Sin tecnicismos</p>
-              <h2 class="section-title">Generador de Prompts IA</h2>
+              <p class="eyebrow">Sin complicaciones · Paso a paso</p>
+              <h2 class="section-title">¿En qué te ayuda la IA hoy?</h2>
             </div>
-            <span class="pill-badge pill-badge-teal">Listo en 1 clic</span>
+            <span class="pill-badge pill-badge-teal">Listo en 1 toque</span>
           </div>
-          <p class="muted-sm">Elige lo que quieres lograr, escribe tu idea y copia una instrucción profesional lista para pegar en Gemini o ChatGPT.</p>
+          <p class="muted-sm">1) Elige una opción. 2) Copia el mensaje listo y pégalo en Gemini o ChatGPT.</p>
 
           <div id="aiGoalPills" class="pill-group" role="group" aria-label="Objetivo con IA"></div>
 
           <label class="field-group" for="aiTopicInput">
-            <span>Tu tema, talento o producto (opcional)</span>
-            <input id="aiTopicInput" type="text" maxlength="90" placeholder="Ej: blusas a la medida, comida casera saludable, recetas..." autocomplete="off" />
+            <span>Escribe tu idea o producto (opcional)</span>
+            <input id="aiTopicInput" type="text" maxlength="90" placeholder="Ej: blusas a la medida, comida casera, postres..." autocomplete="off" />
           </label>
 
           <div class="prompt-preview-box">
@@ -311,94 +351,109 @@
           </div>
 
           <div class="inline-actions">
-            <button id="btnCopyAiPrompt" class="btn btn-primary btn-sm" type="button">Copiar instrucción IA</button>
+            <button id="btnCopyAiPrompt" class="btn btn-primary" type="button">Copiar mensaje para la IA</button>
             <a class="btn btn-outline btn-sm" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Abrir Gemini ↗</a>
             <a class="btn btn-outline btn-sm" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir ChatGPT ↗</a>
-            <button id="btnShareAiPromptWa" class="btn btn-ghost btn-sm" type="button">Guardar en WhatsApp</button>
+            <button id="btnShareAiPromptWa" class="btn btn-ghost btn-sm" type="button">WhatsApp</button>
           </div>
         </article>
 
-        <!-- Calculadora Fácil de Precio Justo y Ganancia -->
+        <!-- Calculadora Simple de Precio Justo -->
         <article class="bento-card money-calc-card">
           <div class="card-head-row">
             <div>
-              <p class="eyebrow">Monetiza sin regalar tu talento</p>
-              <h2 class="section-title">Calculadora de Precio Justo</h2>
+              <p class="eyebrow">Cobra bien tu trabajo</p>
+              <h2 class="section-title">¿Cuánto Debo Cobrar?</h2>
             </div>
             <span class="pill-badge pill-badge-coral">Ganancia real</span>
           </div>
+          <p class="muted-sm">Pon estos 3 datos simples y mira al instante tu precio justo y ganancia.</p>
 
           <div class="calc-grid">
             <label class="field-group" for="calcMaterials">
-              <span>Materiales / insumos ($)</span>
+              <span>Materiales ($)</span>
               <input id="calcMaterials" type="number" min="0" step="0.5" value="12" />
             </label>
             <label class="field-group" for="calcHours">
-              <span>Horas dedicadas</span>
+              <span>Horas de trabajo</span>
               <input id="calcHours" type="number" min="0" step="0.5" value="3" />
             </label>
-            <label class="field-group" for="calcRate">
+            <label class="field-group calc-full" for="calcRate">
               <span>Pago por tu hora ($)</span>
               <input id="calcRate" type="number" min="0" step="0.5" value="8" />
-            </label>
-            <label class="field-group" for="calcMargin">
-              <span>Margen extra (%)</span>
-              <input id="calcMargin" type="number" min="0" max="300" step="1" value="25" />
-            </label>
-            <label class="field-group calc-full" for="calcWeekly">
-              <span>Ventas estimadas por semana</span>
-              <input id="calcWeekly" type="number" min="0" max="200" step="1" value="4" />
             </label>
           </div>
 
           <div class="calc-results-box">
             <div class="calc-metric">
-              <span>Precio sugerido</span>
+              <span>Cobrar</span>
               <strong id="calcPriceOut">$45.00</strong>
             </div>
             <div class="calc-metric">
-              <span>Tu ganancia limpia</span>
+              <span>Tu ganancia</span>
               <strong id="calcProfitOut">$33.00</strong>
             </div>
             <div class="calc-metric calc-metric-accent">
-              <span>Proyección mensual</span>
+              <span>Al mes</span>
               <strong id="calcMonthlyOut">$567.60</strong>
             </div>
           </div>
 
-          <button id="btnSaveCalcProject" class="btn btn-outline btn-sm" type="button">Guardar cálculo en mis Proyectos</button>
+          <details id="calcMoreDetails" class="more-opts">
+            <summary id="calcMoreSummary">Ajustar margen extra (25%) y ventas por semana (4)</summary>
+            <div class="more-opts-body calc-grid">
+              <label class="field-group" for="calcMargin">
+                <span>Margen extra (%)</span>
+                <input id="calcMargin" type="number" min="0" max="300" step="1" value="25" />
+              </label>
+              <label class="field-group" for="calcWeekly">
+                <span>Ventas por semana</span>
+                <input id="calcWeekly" type="number" min="0" max="200" step="1" value="4" />
+              </label>
+            </div>
+          </details>
+
+          <div class="inline-actions">
+            <button id="btnSaveCalcProject" class="btn btn-outline btn-sm" type="button">Guardar en Mis Ideas</button>
+          </div>
         </article>
       </div>
 
-      <!-- 6 Rutas Fáciles para Monetizar Hoy con IA -->
+      <!-- Ideas Fáciles para Monetizar con IA (3 upfront, expandibles a 6) -->
       <article class="bento-card routes-card">
         <div class="card-head-row">
           <div>
-            <p class="eyebrow">Ingresos inteligentes desde casa</p>
-            <h2 class="section-title">6 Maneras Fáciles de Monetizar con IA</h2>
+            <p class="eyebrow">Ingresos desde casa</p>
+            <h2 class="section-title">Maneras Fáciles de Ganar Dinero con IA</h2>
           </div>
         </div>
-        <div id="monetizeFilterPills" class="pill-group" role="group" aria-label="Filtrar rutas de monetización"></div>
+        <div id="monetizeFilterPills" class="pill-group" role="group" aria-label="Filtrar ideas de monetización"></div>
         <div id="monetizeRoutesGrid" class="routes-grid"></div>
+        <div class="section-expand-row">
+          <button id="btnToggleAllRoutes" class="btn btn-outline btn-sm" type="button">Ver las 6 ideas</button>
+        </div>
       </article>
 
-      <!-- Radar de Nuevas Tecnologías IA -->
+      <!-- Lo Nuevo en IA explicado claro (3 upfront, expandibles a 6) -->
       <article class="bento-card radar-card">
         <div class="card-head-row">
           <div>
-            <p class="eyebrow">Lo más actual en tecnología</p>
-            <h2 class="section-title">Radar IA 2027 en Lenguaje Claro</h2>
+            <p class="eyebrow">Al día con lo más nuevo</p>
+            <h2 class="section-title">Novedades de IA Explicadas Fácil</h2>
           </div>
         </div>
         <div id="aiRadarGrid" class="radar-grid"></div>
+        <div class="section-expand-row">
+          <button id="btnToggleAllRadar" class="btn btn-outline btn-sm" type="button">Ver las 6 novedades</button>
+        </div>
       </article>
 
-      <!-- Tablero Local de Proyectos e Ideas -->
+      <!-- Mis Ideas y Proyectos (alta rápida en 1 línea + detalles opcionales) -->
       <article class="bento-card projects-card">
         <div class="card-head-row">
           <div>
-            <p class="eyebrow">Tus metas e ingresos</p>
-            <h2 class="section-title">Mis Proyectos e Ideas</h2>
+            <p class="eyebrow">Tu tablero personal</p>
+            <h2 class="section-title">Mis Ideas y Proyectos</h2>
           </div>
           <div class="mini-stats">
             <span id="statDoneCount" class="pill-badge pill-badge-emerald">0 logrados</span>
@@ -408,40 +463,48 @@
         </div>
 
         <form id="achievementForm" class="achievement-form" novalidate>
-          <div class="note-form-row">
-            <label class="field-group" for="achCategory">
-              <span>Área</span>
-              <select id="achCategory">
-                <option value="monetizar">Monetizar con IA</option>
-                <option value="salud">Meta de Salud</option>
-                <option value="talento">Costura y Cocina</option>
-                <option value="meta">Meta 2027</option>
-              </select>
-            </label>
-            <label class="field-group" for="achStatus">
-              <span>Estado</span>
-              <select id="achStatus">
-                <option value="en_progreso">En marcha</option>
-                <option value="terminado">Logrado</option>
-              </select>
-            </label>
+          <div class="quick-save-row">
             <label class="field-group field-grow" for="achTitle">
-              <span>Nombre del proyecto o idea</span>
+              <span>Anota una idea o proyecto rápido</span>
               <input id="achTitle" type="text" maxlength="80" placeholder="Ej: Catálogo WhatsApp con fotos IA, recetario saludable..." autocomplete="off" />
             </label>
+            <button id="btnAddAchievement" class="btn btn-primary" type="submit">Guardar</button>
           </div>
-          <label class="field-group" for="achDetail">
-            <span>Paso siguiente, precio o detalle</span>
-            <textarea id="achDetail" rows="2" maxlength="500" placeholder="Anota tu idea, cuánto vas a cobrar o el primer paso de hoy..."></textarea>
-          </label>
-          <div class="ach-form-footer">
-            <label class="btn btn-ghost btn-sm file-btn" for="achPhotoInput">
-              + Foto opcional
-              <input id="achPhotoInput" type="file" accept="image/*" hidden />
-            </label>
-            <span id="achPhotoName" class="muted-xs"></span>
-            <button id="btnAddAchievement" class="btn btn-primary btn-sm" type="submit">Guardar proyecto</button>
-          </div>
+
+          <details id="achMoreDetails" class="more-opts">
+            <summary>+ Añadir nota, categoría o foto (opcional)</summary>
+            <div class="more-opts-body">
+              <div class="note-form-row">
+                <label class="field-group" for="achCategory">
+                  <span>Área</span>
+                  <select id="achCategory">
+                    <option value="monetizar">Monetizar con IA</option>
+                    <option value="salud">Meta de Salud</option>
+                    <option value="talento">Costura y Cocina</option>
+                    <option value="meta">Meta 2027</option>
+                  </select>
+                </label>
+                <label class="field-group" for="achStatus">
+                  <span>Estado</span>
+                  <select id="achStatus">
+                    <option value="en_progreso">En marcha</option>
+                    <option value="terminado">Logrado</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field-group" for="achDetail">
+                <span>Paso siguiente, precio o detalle</span>
+                <textarea id="achDetail" rows="2" maxlength="500" placeholder="Anota tu idea, cuánto vas a cobrar o el primer paso de hoy..."></textarea>
+              </label>
+              <div class="ach-form-footer">
+                <label class="btn btn-outline btn-sm file-btn" for="achPhotoInput">
+                  + Foto opcional
+                  <input id="achPhotoInput" type="file" accept="image/*" hidden />
+                </label>
+                <span id="achPhotoName" class="muted-xs"></span>
+              </div>
+            </div>
+          </details>
         </form>
 
         <div id="achFilterPills" class="pill-group" role="group" aria-label="Filtrar proyectos"></div>
@@ -451,15 +514,15 @@
 
     <!-- HUB 3: HORÓSCOPO DIARIO VIVO & HORIZONTE 2027 -->
     <section id="view-horoscopo" class="view" aria-label="Horóscopo diario y predicción 2027" hidden>
-      <!-- Parte A: Horóscopo de Hoy para los 12 Signos -->
       <article class="bento-card horoscope-today-card">
         <div class="card-head-row">
           <div>
-            <p class="eyebrow" id="horoscopeDateLabel">Lectura astral actualizada hoy</p>
-            <h2 class="section-title">Horóscopo Diario Vivo</h2>
+            <p class="eyebrow" id="horoscopeDateLabel">Lectura astral de hoy</p>
+            <h2 class="section-title">Tu Horóscopo de Hoy</h2>
           </div>
           <span id="todaySignBadge" class="pill-badge pill-badge-coral">Capricornio · Tierra</span>
         </div>
+        <p class="muted-sm">Toca tu signo para ver tu mensaje de hoy y encender tu constelación en el cielo.</p>
 
         <div id="zodiacPickerGrid" class="zodiac-grid" role="group" aria-label="Elegir signo del horóscopo"></div>
 
@@ -486,24 +549,23 @@
           </div>
           <p id="hTodayAffirmation" class="horoscope-affirmation"></p>
           <div class="inline-actions">
-            <button id="btnShareTodayHoroscope" class="btn btn-primary btn-sm" type="button">Compartir en WhatsApp</button>
-            <button id="btnSpeakTodayHoroscope" class="btn btn-outline btn-sm" type="button">Escuchar horóscopo</button>
-            <button id="btnUseTodayOnCard" class="btn btn-ghost btn-sm" type="button">Usar afirmación en postal</button>
+            <button id="btnShareTodayHoroscope" class="btn btn-primary" type="button">Enviar por WhatsApp</button>
+            <button id="btnSpeakTodayHoroscope" class="btn btn-outline btn-sm" type="button">Escuchar</button>
+            <button id="btnUseTodayOnCard" class="btn btn-ghost btn-sm" type="button">Hacer imagen</button>
           </div>
         </div>
       </article>
 
-      <!-- Parte B: Horizonte Personal 2027 por Fecha de Nacimiento -->
       <article class="bento-card forecast-intro">
         <div class="card-head-row">
           <div>
-            <p class="eyebrow">Mapa astral y numerología 2027</p>
+            <p class="eyebrow">Según tu cumpleaños</p>
             <h2 class="section-title">Tu Predicción Personalizada 2027</h2>
           </div>
           <span class="pill-badge pill-badge-emerald">Año 2027</span>
         </div>
         <p class="muted-sm">
-          Ingresa tu fecha de nacimiento para fijar tu signo automático en el horóscopo diario y revelar tu Año Personal 2027 en salud, monetización e impulso personal.
+          Pon tu día y mes de nacimiento para fijar tu signo automático y descubrir cómo viene tu 2027.
         </p>
 
         <form id="birthForm" class="birth-form" novalidate>
@@ -534,7 +596,7 @@
             <input id="birthYear" type="number" min="1920" max="2026" step="1" placeholder="AAAA" />
           </label>
           <div class="birth-submit-wrap">
-            <button id="btnReveal2027" class="btn btn-primary" type="submit">Revelar mi 2027</button>
+            <button id="btnReveal2027" class="btn btn-primary" type="submit">Ver mi 2027</button>
           </div>
         </form>
       </article>
@@ -557,20 +619,20 @@
 
           <div class="inline-actions forecast-actions">
             <button id="btnShare2027Wa" class="btn btn-primary btn-sm" type="button">Compartir mi 2027 en WhatsApp</button>
-            <button id="btnUse2027OnCard" class="btn btn-outline btn-sm" type="button">Usar lema en postal</button>
+            <button id="btnUse2027OnCard" class="btn btn-outline btn-sm" type="button">Usar lema en imagen</button>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- HUB 4: MOTIVACIÓN, WHATSAPP, POSTAL MODERNA & CARTA DE RAED -->
+    <!-- HUB 4: MENSAJES, POSTAL WHATSAPP & CARTA DE RAED -->
     <section id="view-motivacion" class="view" aria-label="Mensajes motivadores, postal WhatsApp y carta de Raed" hidden>
       <div class="bento-two-col">
         <article class="bento-card quote-card">
           <div class="card-head-row">
             <div>
               <p class="eyebrow" id="momentGreetingEyebrow">Para acompañar el día</p>
-              <h2 class="section-title">Mensajes Motivadores</h2>
+              <h2 class="section-title">Mensajes para Compartir</h2>
             </div>
             <span id="dailyQuoteTag" class="pill-badge pill-badge-emerald">Momento del día</span>
           </div>
@@ -581,86 +643,88 @@
           <p id="dailyQuoteAuthor" class="daily-quote-author"></p>
 
           <div class="inline-actions">
-            <button id="btnNewQuote" class="btn btn-primary btn-sm" type="button">Siguiente frase</button>
+            <button id="btnNewQuote" class="btn btn-primary" type="button">✦ Otra frase</button>
             <button id="btnShareQuoteWa" class="btn btn-outline btn-sm" type="button">WhatsApp</button>
-            <button id="btnCopyQuote" class="btn btn-ghost btn-sm" type="button">Copiar</button>
             <button id="btnSpeakQuote" class="btn btn-ghost btn-sm" type="button">Escuchar</button>
-            <button id="btnUseQuoteOnCard" class="btn btn-ghost btn-sm" type="button">Usar en postal</button>
+            <button id="btnCopyQuote" class="btn btn-ghost btn-sm" type="button">Copiar</button>
+            <button id="btnUseQuoteOnCard" class="btn btn-ghost btn-sm" type="button">Poner en imagen</button>
           </div>
 
-          <form id="customQuoteForm" class="custom-quote-form" novalidate>
-            <p class="eyebrow">Guarda tus propias frases</p>
-            <div class="custom-quote-row">
-              <input id="customQuoteInput" type="text" maxlength="220" placeholder="Escribe una frase que te inspire para guardar o enviar..." autocomplete="off" />
-              <button id="btnAddCustomQuote" class="btn btn-outline btn-sm" type="submit">Guardar</button>
+          <details id="customQuoteDetails" class="more-opts">
+            <summary>+ Escribir y guardar una frase mía</summary>
+            <div class="more-opts-body">
+              <form id="customQuoteForm" class="custom-quote-form" novalidate>
+                <div class="custom-quote-row">
+                  <input id="customQuoteInput" type="text" maxlength="220" placeholder="Escribe una frase que te inspire..." autocomplete="off" />
+                  <button id="btnAddCustomQuote" class="btn btn-primary btn-sm" type="submit">Guardar</button>
+                </div>
+              </form>
             </div>
-          </form>
+          </details>
         </article>
 
         <article class="bento-card postal-card">
           <p class="eyebrow">Lista para estados o enviar</p>
-          <h2 class="section-title">Postal Moderna HD</h2>
+          <h2 class="section-title">Imagen para WhatsApp</h2>
 
           <div class="postal-controls">
             <div class="control-block">
-              <span class="control-label">Formato</span>
-              <div id="cardFormatPills" class="pill-group" role="group" aria-label="Formato de postal">
-                <button class="pill-btn is-active" type="button" data-format="9x16">9:16 Historia</button>
-                <button class="pill-btn" type="button" data-format="1x1">1:1 Cuadrada</button>
+              <span class="control-label">Tamaño</span>
+              <div id="cardFormatPills" class="pill-group" role="group" aria-label="Formato de imagen">
+                <button class="pill-btn is-active" type="button" data-format="9x16">Historia</button>
+                <button class="pill-btn" type="button" data-format="1x1">Cuadrada</button>
               </div>
             </div>
             <div class="control-block">
-              <span class="control-label">Estilo visual</span>
-              <div id="cardFramePills" class="pill-group" role="group" aria-label="Estilo de postal">
-                <button class="pill-btn is-active" type="button" data-frame="esmeralda">Aurora Esmeralda</button>
-                <button class="pill-btn" type="button" data-frame="solar">Destello Solar</button>
-                <button class="pill-btn" type="button" data-frame="cristal">Cristal Minimal</button>
+              <span class="control-label">Estilo</span>
+              <div id="cardFramePills" class="pill-group" role="group" aria-label="Estilo visual">
+                <button class="pill-btn is-active" type="button" data-frame="esmeralda">Esmeralda</button>
+                <button class="pill-btn" type="button" data-frame="solar">Solar</button>
+                <button class="pill-btn" type="button" data-frame="cristal">Cristal</button>
               </div>
             </div>
-            <label class="checkbox-row" for="chkIncludePhoto">
-              <input id="chkIncludePhoto" type="checkbox" checked />
-              <span>Incluir foto seleccionada en medallón (si hay alguna)</span>
-            </label>
           </div>
 
           <div class="card-preview-shell">
-            <canvas id="cardPreviewCanvas" width="1080" height="1920" aria-label="Vista previa de postal"></canvas>
+            <canvas id="cardPreviewCanvas" width="1080" height="1920" aria-label="Vista previa de imagen"></canvas>
           </div>
 
           <div class="inline-actions">
-            <button id="btnDownloadCard" class="btn btn-primary btn-sm" type="button">Descargar PNG</button>
+            <button id="btnDownloadCard" class="btn btn-primary" type="button">Descargar imagen</button>
             <button id="btnShareCard" class="btn btn-outline btn-sm" type="button">Compartir</button>
           </div>
-        </article>
-      </div>
 
-      <div class="bento-two-col">
-        <article class="bento-card photo-card">
-          <div class="card-head-row">
-            <div>
-              <p class="eyebrow">Opcional · Álbum local</p>
-              <h2 class="section-title">Fotos de recuerdo</h2>
+          <details id="photoAlbumDetails" class="more-opts">
+            <summary>+ Poner una foto mía en la imagen (opcional)</summary>
+            <div class="more-opts-body">
+              <div class="inline-actions" style="margin-top:0; margin-bottom:8px;">
+                <label class="btn btn-outline btn-sm file-btn" for="photoFileInput">
+                  + Elegir foto del teléfono
+                  <input id="photoFileInput" type="file" accept="image/*" hidden />
+                </label>
+                <label class="checkbox-row" for="chkIncludePhoto">
+                  <input id="chkIncludePhoto" type="checkbox" checked />
+                  <span>Mostrar foto en la imagen</span>
+                </label>
+              </div>
+              <div id="photoGallery" class="photo-gallery" role="list" aria-label="Galería de fotos"></div>
             </div>
-            <label class="btn btn-outline btn-sm file-btn" for="photoFileInput">
-              + Agregar foto
-              <input id="photoFileInput" type="file" accept="image/*" hidden />
-            </label>
-          </div>
-          <div id="photoGallery" class="photo-gallery" role="list" aria-label="Galería de fotos"></div>
-        </article>
-
-        <article class="bento-card info-card">
-          <p class="eyebrow">De tu hermano Raed</p>
-          <h2 class="section-title">Carta y App sin internet</h2>
-          <p class="muted-sm">
-            “Te quiero mucho, hermanita Mile. Gracias por cuidar de papá y por estar siempre para mí y mis tres hijos. Como tu hermano, aquí estoy siempre para lo que sea.”
-          </p>
-          <div class="inline-actions">
-            <button id="btnOpenLetterRecuerdo" class="btn btn-primary btn-sm" type="button">Leer carta completa de Raed</button>
-            <button id="btnInstallCard" class="btn btn-outline btn-sm" type="button">Cómo instalar</button>
-          </div>
+          </details>
         </article>
       </div>
+
+      <!-- Carta de Raed e Instalación -->
+      <article class="bento-card info-card">
+        <p class="eyebrow">De tu hermano Raed</p>
+        <h2 class="section-title">Carta de Raed y App en tu Teléfono</h2>
+        <p class="muted-sm">
+          “Te quiero mucho, hermanita Mile. Gracias por cuidar de papá y por estar siempre para mí y mis tres hijos. Como tu hermano, aquí estoy siempre para lo que sea.”
+        </p>
+        <div class="inline-actions">
+          <button id="btnOpenLetterRecuerdo" class="btn btn-primary" type="button">Leer carta completa de Raed</button>
+          <button id="btnInstallCard" class="btn btn-outline btn-sm" type="button">Guardar en mi pantalla</button>
+        </div>
+      </article>
     </section>
   </main>
 

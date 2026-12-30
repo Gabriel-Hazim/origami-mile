@@ -1,14 +1,14 @@
 {
   "name": "JAMILE NOVA · Salud, IA y Horizonte 2027",
   "short_name": "Jamile Nova",
-  "description": "Espacio moderno de salud activa, nuevas tecnologías de IA, rutas fáciles para monetizar, horóscopo vivo 2027 y motivación al instante, de tu hermano Raed para Jamile (mi hermanita Mile).",
+  "description": "Espacio vivo de salud activa, IA fácil para monetizar, horóscopo diario 2027 y motivación luminosa al tocar, de tu hermano Raed para Jamile (mi hermanita Mile).",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#EFF8F5",
-  "theme_color": "#EFF8F5",
+  "background_color": "#051A20",
+  "theme_color": "#051A20",
   "icons": [
     {
       "src": "./assets/icon-192.png",

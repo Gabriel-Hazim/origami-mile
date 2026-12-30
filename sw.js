@@ -1,6 +1,6 @@
-/* Service Worker — JAMILE NOVA · Salud, IA y Horizonte 2027 */
-const BASE_VERSION = 'v3.0.0';
-const APP_HASH = '159195f013';
+/* Service Worker — JAMILE NOVA v4.0 · Salud, IA y Horizonte 2027 */
+const BASE_VERSION = 'v4.0.0';
+const APP_HASH = '3dee4306f8';
 const MEDIA_HASH = 'e3b0c44298';
 const CACHE_NAME = `jamile-nova-${BASE_VERSION}-${APP_HASH}-${MEDIA_HASH}`;
 // Prefijos propios exclusivos de esta app (jamás tocar cachés de repos vecinos en el mismo origen)
@@ -41,8 +41,11 @@ function isOwnCacheKey(key) {
   return OWN_CACHE_PREFIXES.some((prefix) => String(key || '').startsWith(prefix));
 }
 
+let upgradedFromActiveSw = false;
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
+    upgradedFromActiveSw = Boolean(self.registration && self.registration.active);
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(CORE_ASSETS);
     for (const url of MEDIA_ASSETS) {
@@ -60,11 +63,18 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
+    const ownOld = keys.filter((k) => isOwnCacheKey(k) && k !== CACHE_NAME);
+    // Si esta activación actualiza un SW previo ya vivo, retener el caché anterior más reciente
+    // durante la sesión para evitar version-skew antes de que la usuaria recargue (DEF-04).
+    const keepOne = upgradedFromActiveSw
+      ? (ownOld.filter((k) => k.startsWith('jamile-nova-')).sort().slice(-1)[0] || null)
+      : null;
     await Promise.all(
-      keys
-        .filter((k) => isOwnCacheKey(k) && k !== CACHE_NAME)
+      ownOld
+        .filter((k) => k !== keepOne)
         .map((k) => caches.delete(k))
     );
+    upgradedFromActiveSw = false;
     await self.clients.claim();
   })());
 });

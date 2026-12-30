@@ -1,4 +1,4 @@
-/* Orquestador Principal v3.0 — JAMILE NOVA · Salud, IA, Monetización y Horóscopo 2027 */
+/* Orquestador Principal v4.0 — JAMILE NOVA · Salud, IA, Monetización y Horóscopo 2027 */
 (function () {
   const LS_PREFS = 'mile_nova_prefs_v3';
   const LS_HEALTH = 'mile_nova_health_v3';
@@ -33,8 +33,12 @@
     ritualStartMs: 0,
     ritualElapsed: 0,
     healthTipFilter: 'todas',
+    showAllTips: false,
     aiGoalId: 'vender_wa',
     monetizeFilter: 'todas',
+    showAllRoutes: false,
+    showAllRadar: false,
+    zenMode: false,
     achFilter: 'todas',
     isSavingProject: false,
     pendingAchPhotoData: null,
@@ -69,7 +73,10 @@
   function cacheElements() {
     [
       'auraBgCanvas', 'vitalityCanvas', 'openingOverlay', 'btnOpenGift', 'btnOpenSilent',
+      'zenOverlay', 'btnZenMode', 'btnExitZen', 'btnZenNextSpark', 'btnZenShareWa', 'zenQuoteText',
       'btnReopenCover', 'btnAudioQuick', 'audioQuickLabel', 'btnAudioDrawer', 'btnContrastToggle',
+      'contrastToggleLabel', 'waterGoalSummary', 'calcMoreSummary',
+      'btnToggleAllTips', 'btnToggleAllRoutes', 'btnToggleAllRadar',
       'btnOpenLetter', 'btnInstallApp', 'audioDrawer', 'btnCloseAudioDrawer', 'soundscapeGrid',
       'btnBreezeToggle', 'volumeSlider', 'btnStopAllAudio', 'trackFileInput', 'trackPlayerBar',
       'btnTrackPlayPause', 'trackCurrentTitle', 'trackTimeLabel', 'trackSeekSlider', 'trackList',
@@ -276,7 +283,30 @@
   function applyContrast() {
     document.body.classList.toggle('high-contrast', state.highContrast);
     if (els.btnContrastToggle) els.btnContrastToggle.setAttribute('aria-pressed', String(state.highContrast));
+    if (els.contrastToggleLabel) els.contrastToggleLabel.textContent = state.highContrast ? 'Modo Oscuro' : 'Modo Claro';
+    if (Vitality && Vitality.resizeAll) Vitality.resizeAll();
   }
+
+  function setZenMode(on) {
+    const wasZen = state.zenMode;
+    state.zenMode = Boolean(on);
+    document.body.classList.toggle('zen-mode', state.zenMode);
+    if (els.zenOverlay) els.zenOverlay.hidden = !state.zenMode;
+    if (els.btnZenMode) els.btnZenMode.setAttribute('aria-pressed', String(state.zenMode));
+    if (els.zenQuoteText) els.zenQuoteText.textContent = state.liveSpark;
+    if (state.zenMode) hideToast();
+    Vitality.setZenMode(state.zenMode);
+    if (wasZen && !state.zenMode && els.btnZenMode) {
+      setTimeout(() => { try { els.btnZenMode.focus(); } catch (_err) {} }, 20);
+    }
+  }
+
+  const VIEW_MODE_MAP = {
+    salud: 'bio_aurora',
+    ia: 'neural_ia',
+    horoscopo: 'cosmos_astral',
+    motivacion: 'energia_solar'
+  };
 
   /* ---------- Navegación de 4 Hubs ---------- */
   function switchView(viewId) {
@@ -295,6 +325,12 @@
       sec.hidden = !active;
       sec.classList.toggle('is-active', active);
     });
+    const autoMode = VIEW_MODE_MAP[viewId];
+    if (autoMode && autoMode !== state.canvasMode) {
+      state.canvasMode = autoMode;
+      Vitality.setMode(autoMode);
+      renderCanvasModePills();
+    }
     const hero = document.querySelector('.vitality-hero');
     if (hero) {
       hero.classList.toggle('is-compact', viewId !== 'salud');
@@ -328,7 +364,7 @@
   function syncTouchSoundBtn() {
     els.btnTouchSoundToggle.classList.toggle('is-active', state.touchSound);
     els.btnTouchSoundToggle.setAttribute('aria-pressed', String(state.touchSound));
-    els.btnTouchSoundToggle.textContent = state.touchSound ? 'Chispa sonora: On' : 'Chispa sonora: Off';
+    els.btnTouchSoundToggle.textContent = state.touchSound ? '♪ Sonido: On' : '♪ Sonido: Off';
     Vitality.setTouchSound(state.touchSound);
   }
 
@@ -340,6 +376,7 @@
     const pct = Math.min(100, Math.round((count / goal) * 100));
     els.waterCountNum.textContent = String(count);
     els.waterGoalText.textContent = `de ${goal} vasos`;
+    if (els.waterGoalSummary) els.waterGoalSummary.textContent = `Cambiar meta diaria (${goal} vasos)`;
     els.waterPctBadge.textContent = `${pct}%`;
     els.waterGoalInput.value = String(goal);
     els.waterProgressFill.style.width = `${pct}%`;
@@ -451,7 +488,7 @@
     els.ritualStepLabel.textContent = 'Listo';
     els.ritualTimerBadge.textContent = `Listo · ${r.durationSec} s`;
     els.ritualProgressFill.style.width = '0%';
-    els.btnStartStopRitual.textContent = 'Iniciar ritual';
+    els.btnStartStopRitual.textContent = 'Iniciar pausa';
     els.btnStartStopRitual.setAttribute('aria-pressed', 'false');
   }
 
@@ -463,7 +500,7 @@
     }
     Vitality.setRitualPulse({ active: false, phase: 'idle', label: '', scale: 1.0, progress: 0 });
     const r = getActiveRitual();
-    els.btnStartStopRitual.textContent = 'Iniciar ritual';
+    els.btnStartStopRitual.textContent = 'Iniciar pausa';
     els.btnStartStopRitual.setAttribute('aria-pressed', 'false');
     if (completed) {
       if (els.ritualActiveStepBadge) els.ritualActiveStepBadge.textContent = 'Completado';
@@ -471,7 +508,7 @@
       els.ritualSecondsLeft.textContent = '0s';
       els.ritualTimerBadge.textContent = 'Completado';
       els.ritualProgressFill.style.width = '100%';
-      Vitality.triggerCenter('¡Ritual completado! Tu energía se renovó');
+      Vitality.triggerCenter('¡Pausa completada! Tu energía se renovó');
       showToast(`Completaste ${r.name}.`);
     } else {
       renderRitualIdle();
@@ -484,7 +521,7 @@
     state.ritualRunning = true;
     state.ritualStartMs = performance.now();
     state.ritualElapsed = 0;
-    els.btnStartStopRitual.textContent = 'Detener ritual';
+    els.btnStartStopRitual.textContent = 'Detener pausa';
     els.btnStartStopRitual.setAttribute('aria-pressed', 'true');
 
     const tick = () => {
@@ -554,9 +591,16 @@
 
   function renderHealthTips() {
     els.healthTipsGrid.replaceChildren();
-    const items = state.healthTipFilter === 'todas'
+    const allItems = state.healthTipFilter === 'todas'
       ? Data.HEALTH_TIPS
       : Data.HEALTH_TIPS.filter((t) => t.cat === state.healthTipFilter);
+
+    const canCollapse = state.healthTipFilter === 'todas' && allItems.length > 4;
+    const items = (canCollapse && !state.showAllTips) ? allItems.slice(0, 4) : allItems;
+    if (els.btnToggleAllTips) {
+      els.btnToggleAllTips.hidden = !canCollapse;
+      els.btnToggleAllTips.textContent = state.showAllTips ? 'Mostrar menos consejos' : `Ver los ${allItems.length} consejos`;
+    }
 
     items.forEach((tip) => {
       const card = document.createElement('div');
@@ -642,6 +686,9 @@
     els.calcPriceOut.textContent = formatMoney(suggestedPrice);
     els.calcProfitOut.textContent = formatMoney(netProfit);
     els.calcMonthlyOut.textContent = formatMoney(monthly);
+    if (els.calcMoreSummary) {
+      els.calcMoreSummary.textContent = `Ajustar margen extra (${marginPct}%) y ventas por semana (${weekly})`;
+    }
 
     return { materials, hours, rate, marginPct, weekly, suggestedPrice, netProfit, monthly };
   }
@@ -665,9 +712,16 @@
 
   function renderMonetizeRoutes() {
     els.monetizeRoutesGrid.replaceChildren();
-    const list = state.monetizeFilter === 'todas'
+    const allList = state.monetizeFilter === 'todas'
       ? Data.AI_MONETIZE_ROUTES
       : Data.AI_MONETIZE_ROUTES.filter((r) => r.cat === state.monetizeFilter);
+
+    const canCollapse = state.monetizeFilter === 'todas' && allList.length > 3;
+    const list = (canCollapse && !state.showAllRoutes) ? allList.slice(0, 3) : allList;
+    if (els.btnToggleAllRoutes) {
+      els.btnToggleAllRoutes.hidden = !canCollapse;
+      els.btnToggleAllRoutes.textContent = state.showAllRoutes ? 'Mostrar menos ideas' : `Ver las ${allList.length} ideas`;
+    }
 
     list.forEach((r) => {
       const card = document.createElement('div');
@@ -699,14 +753,14 @@
       const bPrompt = document.createElement('button');
       bPrompt.type = 'button';
       bPrompt.className = 'btn btn-primary btn-sm';
-      bPrompt.textContent = 'Probar este Prompt IA';
+      bPrompt.textContent = 'Probar con IA';
       bPrompt.addEventListener('click', () => {
         state.aiGoalId = r.promptPreset;
         els.aiTopicInput.value = r.topicHint;
         renderAiGoalPills();
         updateAiPromptPreview();
         els.aiTopicInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        showToast('Prompt listo arriba para copiar en Gemini o ChatGPT.');
+        showToast('Mensaje listo arriba para copiar en Gemini o ChatGPT.');
       });
 
       const bSave = document.createElement('button');
@@ -735,7 +789,14 @@
 
   function renderAiRadar() {
     els.aiRadarGrid.replaceChildren();
-    Data.AI_TECH_RADAR.forEach((item) => {
+    const allRadar = Data.AI_TECH_RADAR;
+    const canCollapse = allRadar.length > 3;
+    const items = (canCollapse && !state.showAllRadar) ? allRadar.slice(0, 3) : allRadar;
+    if (els.btnToggleAllRadar) {
+      els.btnToggleAllRadar.hidden = !canCollapse;
+      els.btnToggleAllRadar.textContent = state.showAllRadar ? 'Mostrar menos novedades' : `Ver las ${allRadar.length} novedades`;
+    }
+    items.forEach((item) => {
       const card = document.createElement('div');
       card.className = 'radar-card-item';
       const badge = document.createElement('span');
@@ -1024,6 +1085,7 @@
     els.hTodayMoney.textContent = h.money;
     els.hTodayHeart.textContent = h.heart;
     els.hTodayAffirmation.textContent = `Afirmación de hoy: “${h.affirmation}”`;
+    if (Vitality && Vitality.setActiveZodiac) Vitality.setActiveZodiac(h.sign);
     return h;
   }
 
@@ -1571,8 +1633,35 @@
       state.highContrast = !state.highContrast;
       applyContrast();
       savePrefs();
-      showToast(state.highContrast ? 'Letra Clara (Alto Contraste) activa.' : 'Modo Bio-Luminoso estándar activo.');
+      showToast(state.highContrast ? 'Modo Claro de lectura activo.' : 'Modo Bio-Luminoso nocturno activo.');
     });
+
+    if (els.btnZenMode) els.btnZenMode.addEventListener('click', () => setZenMode(!state.zenMode));
+    if (els.btnExitZen) els.btnExitZen.addEventListener('click', () => setZenMode(false));
+    if (els.btnZenNextSpark) els.btnZenNextSpark.addEventListener('click', () => Vitality.triggerCenter());
+    if (els.btnZenShareWa) {
+      els.btnZenShareWa.addEventListener('click', () => {
+        openWhatsAppShare(`✨ Impulso de hoy: “${state.liveSpark}”`);
+      });
+    }
+    if (els.btnToggleAllTips) {
+      els.btnToggleAllTips.addEventListener('click', () => {
+        state.showAllTips = !state.showAllTips;
+        renderHealthTips();
+      });
+    }
+    if (els.btnToggleAllRoutes) {
+      els.btnToggleAllRoutes.addEventListener('click', () => {
+        state.showAllRoutes = !state.showAllRoutes;
+        renderMonetizeRoutes();
+      });
+    }
+    if (els.btnToggleAllRadar) {
+      els.btnToggleAllRadar.addEventListener('click', () => {
+        state.showAllRadar = !state.showAllRadar;
+        renderAiRadar();
+      });
+    }
 
     els.btnOpenLetter.addEventListener('click', (e) => openLetterModal(e.currentTarget));
     els.btnOpenLetterRecuerdo.addEventListener('click', (e) => openLetterModal(e.currentTarget));
@@ -1656,7 +1745,7 @@
       showToast(ok ? 'Instrucción IA copiada. Pégala en Gemini o ChatGPT.' : 'Selecciona y copia la instrucción del recuadro.');
     });
     els.btnShareAiPromptWa.addEventListener('click', () => {
-      openWhatsAppShare(`Mi Prompt IA 2027:\n\n${buildCurrentAiPrompt()}`);
+      openWhatsAppShare(`Mi mensaje para la IA:\n\n${buildCurrentAiPrompt()}`);
     });
 
     ['calcMaterials', 'calcHours', 'calcRate', 'calcMargin', 'calcWeekly'].forEach((id) => {
@@ -1917,6 +2006,7 @@
     // Teclado global + bfcache
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (state.zenMode) { setZenMode(false); return; }
         closeLetterModal();
         if (!els.openingOverlay.classList.contains('is-closing')) {
           els.openingOverlay.classList.add('is-closing');
@@ -1938,9 +2028,13 @@
     });
   }
 
+  let swUserReloading = false;
+
   function showSwUpdateToast(worker) {
     if (!worker) return;
     showToast('Nueva versión lista', 'Actualizar', () => {
+      if (swUserReloading) return;
+      swUserReloading = true;
       let reloaded = false;
       const go = () => { if (!reloaded) { reloaded = true; window.location.reload(); } };
       navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
@@ -1952,6 +2046,15 @@
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !swUserReloading) {
+        showToast('App actualizada a la versión más reciente.', 'Recargar', () => {
+          swUserReloading = true;
+          window.location.reload();
+        }, 8000);
+      }
+    });
     navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then((reg) => {
       if (reg.waiting && navigator.serviceWorker.controller) {
         showSwUpdateToast(reg.waiting);
@@ -1983,6 +2086,7 @@
       onPhrase: (phrase) => {
         state.liveSpark = phrase;
         if (els.liveMotivationText) els.liveMotivationText.textContent = phrase;
+        if (els.zenQuoteText) els.zenQuoteText.textContent = phrase;
       }
     });
     Vitality.setMode(state.canvasMode);
